@@ -1,0 +1,1412 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Révision AD DS SAE5Cyber03</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout : barre d'onglets collante + cours en 2 colonnes (sommaire collant / texte ~70ch), QCM en colonne centrée */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --surface-2:#e8edf4; --ink:#152131; --muted:#5a6677; --line:#d3dae4;
+  --accent:#1f56c3; --accent-ink:#ffffff; --accent-soft:#e1e9fa;
+  --ok:#1d7a4a; --ok-soft:#dff2e7; --bad:#b3372b; --bad-soft:#f8e2df; --warn:#9a5b00; --warn-soft:#fbefd9;
+  --code-bg:#0f1a2a; --code-ink:#d7e2f2;
+  --f-display:"Archivo","Segoe UI",system-ui,sans-serif;
+  --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d131c; --surface:#151e2b; --surface-2:#1c2738; --ink:#e3e9f2; --muted:#98a5b8; --line:#2a3647;
+  --accent:#7aa5ff; --accent-ink:#0b1422; --accent-soft:#1c2c4a;
+  --ok:#5fd394; --ok-soft:#14301f; --bad:#ff8a7e; --bad-soft:#3a1a17; --warn:#f0b75a; --warn-soft:#352711;
+  --code-bg:#0a1018; --code-ink:#d7e2f2; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d131c; --surface:#151e2b; --surface-2:#1c2738; --ink:#e3e9f2; --muted:#98a5b8; --line:#2a3647;
+  --accent:#7aa5ff; --accent-ink:#0b1422; --accent-soft:#1c2c4a;
+  --ok:#5fd394; --ok-soft:#14301f; --bad:#ff8a7e; --bad-soft:#3a1a17; --warn:#f0b75a; --warn-soft:#352711;
+  --code-bg:#0a1018; --code-ink:#d7e2f2; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+a{color:var(--accent)}
+code,kbd{font-family:var(--f-mono);font-size:.86em;background:var(--surface-2);padding:.08em .35em;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--code-bg);color:var(--code-ink);font-family:var(--f-mono);font-size:13.5px;line-height:1.55;padding:14px 16px;border-radius:8px;overflow-x:auto;margin:0}
+pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-in{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:10px}
+.brand{font-family:var(--f-display);font-weight:800;font-size:18px;letter-spacing:-.01em;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand small{font-family:var(--f-mono);font-weight:400;font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:4px;margin-left:auto;background:var(--surface-2);padding:4px;border-radius:9px}
+.tabs button{font:600 15px var(--f-body);border:0;background:transparent;color:var(--muted);padding:6px 14px;border-radius:6px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- Cours ---------- */
+.course{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:40px;padding-block:28px 80px}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 70px);align-self:start;max-height:calc(100vh - 90px);overflow:auto;font-size:14.5px}
+.toc h4{font:700 12px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
+.toc ol{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.toc a{display:flex;gap:8px;padding:4px 8px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.35}
+.toc a span{font-family:var(--f-mono);color:var(--muted);font-size:12px;min-width:20px;padding-top:2px}
+.toc a:hover{background:var(--surface-2)}
+article{min-width:0;max-width:78ch}
+.hero{margin-bottom:28px}
+.hero .eyebrow{font:600 12px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.hero h1{font-family:var(--f-display);font-weight:800;font-size:clamp(30px,5vw,44px);line-height:1.1;letter-spacing:-.02em;margin:6px 0 12px;text-wrap:balance}
+.hero p{color:var(--muted);margin:0 0 10px}
+.dn{font-family:var(--f-mono);font-size:13px;color:var(--muted);border-left:3px solid var(--accent);padding:4px 10px;background:var(--surface);overflow-wrap:anywhere}
+article section{padding-top:18px;margin-top:22px;border-top:1px solid var(--line)}
+article h2{font-family:var(--f-display);font-weight:700;font-size:27px;letter-spacing:-.015em;line-height:1.2;margin:0 0 10px;text-wrap:balance;display:flex;gap:12px;align-items:baseline}
+article h2 .n{font-family:var(--f-mono);font-size:14px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:5px}
+article h3{font-family:var(--f-display);font-weight:700;font-size:19px;margin:22px 0 6px}
+article p{margin:8px 0}
+article ul,article ol{margin:8px 0;padding-left:22px}
+article li{margin:3px 0}
+.tbl{overflow-x:auto;margin:12px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 12.5px var(--f-mono);text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+td code{white-space:nowrap}
+.note{margin:14px 0;padding:10px 14px;border-radius:8px;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
+.note.trap{background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+.note b.lbl{font:700 11.5px var(--f-mono);text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:2px;color:var(--accent)}
+.note.trap b.lbl{color:var(--warn)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:12px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.card h4{margin:0 0 4px;font-family:var(--f-display);font-size:16px}
+.card p,.card ul{margin:4px 0;font-size:15.5px}
+.toTop{display:inline-block;margin-top:12px;font-size:14px}
+@media (max-width:860px){.course{grid-template-columns:1fr}.toc{position:static;max-height:none;border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--surface)}}
+
+/* ---------- QCM ---------- */
+.quiz{max-width:820px;margin:0 auto;padding-block:28px 80px}
+.quiz h1{font-family:var(--f-display);font-weight:800;font-size:clamp(28px,4.5vw,38px);letter-spacing:-.02em;margin:0 0 6px}
+.quiz .sub{color:var(--muted);margin:0 0 20px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
+.lbl2{font:700 12px var(--f-mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:14px 0 8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lbl2 button{font:600 12px var(--f-body);text-transform:none;letter-spacing:0;border:0;background:none;color:var(--accent);cursor:pointer;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:5px 10px;border-radius:999px;font:500 14px var(--f-body);cursor:pointer;user-select:none}
+.chip input{accent-color:var(--accent);margin:0}
+.chip .c{font-family:var(--f-mono);font-size:11.5px;color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.btn{font:700 15px var(--f-body);border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);padding:9px 18px;border-radius:8px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+select{font:500 15px var(--f-body);padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.stats{font-size:14px;color:var(--muted);margin-top:12px}
+.bar{height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin:6px 0 16px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.qmeta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:600 13px var(--f-mono);color:var(--muted)}
+.qtext{font-family:var(--f-display);font-weight:700;font-size:21px;line-height:1.35;margin:10px 0 14px;text-wrap:pretty}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;font:500 16px/1.45 var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer}
+.opt .k{font:700 13px var(--f-mono);min-width:22px;height:22px;display:grid;place-items:center;border-radius:5px;background:var(--surface-2);color:var(--muted);flex:none;margin-top:1px}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt.good{background:var(--ok-soft);border-color:var(--ok)}
+.opt.good .k{background:var(--ok);color:var(--surface)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.opt.wrong .k{background:var(--bad);color:var(--surface)}
+.expl{margin-top:14px;padding:12px 14px;border-radius:8px;border-left:4px solid var(--ok);background:var(--surface-2);font-size:15.5px}
+.expl.ko{border-left-color:var(--bad)}
+.expl b{display:block;margin-bottom:2px}
+.score{font-family:var(--f-display);font-weight:800;font-size:56px;line-height:1;margin:6px 0}
+.review{display:grid;gap:10px;margin-top:16px}
+.review .it{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg);font-size:15px}
+.review .it .q{font-weight:700}
+.review .it .ans{color:var(--ok)}
+.review .it .yours{color:var(--bad)}
+.bychap{display:grid;gap:4px;margin-top:10px;font-size:14px}
+.bychap div{display:grid;grid-template-columns:minmax(0,1fr) 60px;gap:10px;font-variant-numeric:tabular-nums}
+.kbdhint{font-size:13px;color:var(--muted);margin-top:10px}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="top-in wrap">
+  <div class="brand">AD DS · Révision partiel <small>SAE5Cyber03 · IUT Caen RT</small></div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button id="tab-cours" role="tab" aria-selected="true" aria-controls="view-cours">Cours</button>
+    <button id="tab-qcm" role="tab" aria-selected="false" aria-controls="view-qcm">QCM</button>
+  </nav>
+</div></header>
+
+<main id="view-cours" class="wrap" role="tabpanel" aria-labelledby="tab-cours">
+<div class="course">
+<nav class="toc" aria-label="Sommaire">
+  <h4>Sommaire</h4>
+  <ol>
+    <li><a href="#c1"><span>01</span>Domaine, forêt, niveaux fonctionnels</a></li>
+    <li><a href="#c2"><span>02</span>Approbations (trusts)</a></li>
+    <li><a href="#c3"><span>03</span>Utilisateurs, secrets, UAC</a></li>
+    <li><a href="#c4"><span>04</span>Groupes et portées, AGDLP</a></li>
+    <li><a href="#c5"><span>05</span>Contrôleurs de domaine &amp; ports</a></li>
+    <li><a href="#c6"><span>06</span>Postes Windows : connexion</a></li>
+    <li><a href="#c7"><span>07</span>Où sont les identifiants ?</a></li>
+    <li><a href="#c8"><span>08</span>La base NTDS : classes, SID, DN, partitions</a></li>
+    <li><a href="#c9"><span>09</span>Interroger l'annuaire : LDAP, ADWS…</a></li>
+    <li><a href="#c10"><span>10</span>Authentification : SSPI, SSP, SPNEGO</a></li>
+    <li><a href="#c11"><span>11</span>NTLM et ses attaques</a></li>
+    <li><a href="#c12"><span>12</span>Types de logon</a></li>
+    <li><a href="#c13"><span>13</span>Autorisation : ACL, ACE, AdminSDHolder</a></li>
+    <li><a href="#c14"><span>14</span>Privilèges</a></li>
+    <li><a href="#c15"><span>15</span>Stratégies de groupe (GPO)</a></li>
+    <li><a href="#c16"><span>16</span>Protocoles : SMB, RPC, WinRM, SSH, RDP</a></li>
+    <li><a href="#c17"><span>17</span>Reconnaissance (cours Microsoft 2.2)</a></li>
+    <li><a href="#c18"><span>18</span>Mouvement latéral (cours Microsoft 2.4)</a></li>
+    <li><a href="#c19"><span>19</span>TP PowerShell : AD en mode Core</a></li>
+    <li><a href="#c20"><span>20</span>Audit : BloodHound, PingCastle, ADRecon</a></li>
+    <li><a href="#c21"><span>21</span>Scénario du TP noté &amp; recommandations</a></li>
+  </ol>
+</nav>
+
+<article>
+<div class="hero">
+  <div class="eyebrow">Partie AD DS · cours complet</div>
+  <h1>Active Directory vu par l'attaquant et par le défenseur</h1>
+  <p>Synthèse de <em>Attacking Active Directory: 0 to 0.9</em> (zer1t0) sans les chapitres hors programme (résolution d'adresses ARP/DHCP/DNS, Kerberos, Microsoft extras), des diaporamas Microsoft <em>Module 2 – Sections 2 et 4</em>, du TP1 « Windows Core / PowerShell » et du sujet de la partie AD DS.</p>
+  <p class="dn">CN=Anakin,CN=Users,DC=contoso,DC=local · S-1-5-21-1372086773-2238746523-2939299801-1103</p>
+</div>
+
+<section id="c1">
+<h2><span class="n">01</span>Domaine, forêt, niveaux fonctionnels</h2>
+<p><strong>Active Directory</strong> permet de gérer depuis un point central un ensemble d'ordinateurs et d'utilisateurs d'un même réseau. Toutes les informations (utilisateurs, ordinateurs, stratégies, permissions…) sont stockées dans une <strong>base de données centralisée</strong>.</p>
+<h3>Domaine</h3>
+<p>Un <strong>domaine</strong> est un ensemble d'ordinateurs connectés qui partagent une base AD, gérée par des serveurs centraux : les <strong>contrôleurs de domaine (DC)</strong>. Un domaine est identifié de trois façons :</p>
+<div class="tbl"><table>
+<tr><th>Identifiant</th><th>Exemple</th><th>Commande</th></tr>
+<tr><td>Nom DNS</td><td><code>contoso.local</code></td><td><code>$env:USERDNSDOMAIN</code>, <code>(Get-ADDomain).DNSRoot</code>, <code>(Get-WmiObject Win32_ComputerSystem).Domain</code></td></tr>
+<tr><td>Nom NetBIOS</td><td><code>CONTOSO</code> (vu dans <code>CONTOSO\Administrator</code>)</td><td><code>Get-ADDomain | select NetBIOSName</code></td></tr>
+<tr><td>SID du domaine</td><td><code>S-1-5-21-1372086773-…-2939299801</code></td><td><code>Get-ADDomain | select DomainSID</code></td></tr>
+</table></div>
+<h3>Forêt</h3>
+<p>Le nom DNS permet de créer des sous-domaines (<code>it.contoso.local</code>, <code>hr.contoso.local</code>…). Cet <strong>arbre de domaines</strong> forme une <strong>forêt</strong> ; son nom est celui du <strong>domaine racine</strong>. Chaque domaine a sa propre base et ses propres DC, mais les utilisateurs d'un domaine peuvent par défaut accéder aux autres domaines de la forêt.</p>
+<div class="note"><b class="lbl">À retenir</b>La <strong>forêt</strong> est la vraie <strong>frontière de sécurité</strong>, pas le domaine. Un domaine n'est pas isolé des autres domaines de sa forêt.</div>
+<p><code>Get-ADForest</code> affiche : <code>RootDomain</code>, <code>Domains</code>, <code>ForestMode</code>, <code>GlobalCatalogs</code>, <code>SchemaMaster</code>, <code>DomainNamingMaster</code> (ces deux derniers sont des rôles FSMO uniques à la forêt), <code>Sites</code>, <code>ApplicationPartitions</code> (DomainDnsZones, ForestDnsZones).</p>
+<h3>Niveaux fonctionnels (functional modes)</h3>
+<p>Domaines et forêts ont une « version », nommée d'après la version <strong>minimale</strong> de Windows Server requise sur les DC : Windows2000, Windows2000MixedDomains, Windows2003, Windows2008, Windows2008R2, Windows2012, Windows2012R2, Windows2016. Exemple : en mode Windows2012, tous les DC sont au moins en 2012.</p>
+<pre><code>(Get-ADForest).ForestMode   # Windows2016Forest
+(Get-ADDomain).DomainMode   # Windows2016Domain</code></pre>
+<div class="note trap"><b class="lbl">Piège</b>Le groupe <strong>Protected Users</strong> (protections côté DC), les <strong>Authentication Policies / Silos</strong> demandent un niveau fonctionnel <strong>Windows Server 2012 R2</strong>.</div>
+</section>
+
+<section id="c2">
+<h2><span class="n">02</span>Approbations (trusts)</h2>
+<p>Une <strong>approbation</strong> est une liaison d'authentification/autorisation d'un domaine vers un autre (pas une connexion réseau). Elle permet à un utilisateur d'un domaine de se connecter à des ressources d'un autre domaine.</p>
+<h3>Direction</h3>
+<p>Le domaine <strong>approbateur (trusting)</strong> fait confiance au domaine <strong>approuvé (trusted)</strong> : les utilisateurs du domaine <em>approuvé</em> accèdent aux ressources du domaine <em>approbateur</em>. <strong>Le sens de l'accès est l'inverse du sens de l'approbation.</strong></p>
+<pre><code>(trusting)        trusts        (trusted)
+Domain A  -------------------->  Domain B
+          <--------------------
+                 accès</code></pre>
+<ul>
+<li><strong>Sortante (outbound/outgoing)</strong> : de mon domaine vers l'autre → les utilisateurs <em>de l'autre</em> accèdent à <em>mon</em> domaine.</li>
+<li><strong>Entrante (inbound/incoming)</strong> : de l'autre vers mon domaine → <em>mes</em> utilisateurs accèdent à l'autre domaine.</li>
+<li><strong>Bidirectionnelle</strong> : une entrante + une sortante (en réalité deux trusts).</li>
+</ul>
+<pre><code>PS&gt; nltest /domain_trusts
+0: CONTOSO contoso.local (NT 5) (Direct Outbound) ( Attr: foresttrans )
+1: ITPOKEMON it.poke.mon (NT 5) (Forest: 2) (Direct Outbound) (Direct Inbound) ( Attr: withinforest )
+2: POKEMON poke.mon (NT 5) (Forest Tree Root) (Primary Domain) (Native)</code></pre>
+<p>Ici le domaine courant est <code>poke.mon</code> (« Primary Domain ») ; le trust <em>outbound</em> vers contoso.local signifie que les utilisateurs de contoso.local peuvent accéder à poke.mon.</p>
+<h3>Transitivité</h3>
+<p>Un trust <strong>non transitif</strong> ne sert qu'aux deux domaines concernés. Un trust <strong>transitif</strong> sert de pont : si A→B et B→C sont transitifs, les utilisateurs de C accèdent à A. Dans une forêt, parents et enfants sont reliés par des <strong>trusts bidirectionnels transitifs</strong> (un utilisateur de <code>webs.it.contoso.local</code> traverse 3 trusts pour atteindre <code>hr.contoso.local</code>).</p>
+<h3>Types</h3>
+<div class="tbl"><table>
+<tr><th>Type</th><th>Usage</th></tr>
+<tr><td>Parent-Child</td><td>Créé par défaut entre un domaine parent et son enfant (bidirectionnel, transitif).</td></tr>
+<tr><td>Forest</td><td>Partage de ressources entre forêts. Mal configuré, il peut permettre de prendre le contrôle de l'autre forêt.</td></tr>
+<tr><td>External</td><td>Vers un domaine précis d'une forêt non approuvée (non transitif).</td></tr>
+<tr><td>Realm</td><td>Entre AD et un domaine non-Windows (Kerberos MIT…).</td></tr>
+<tr><td>Shortcut</td><td>Raccourci entre deux domaines d'une même forêt qui communiquent souvent, pour éviter de traverser beaucoup de trusts.</td></tr>
+</table></div>
+<h3>Clé d'approbation et compte de trust</h3>
+<p>Les DC des deux domaines partagent une <strong>trust key</strong> créée à l'établissement du trust. Elle est stockée comme le mot de passe d'un <strong>compte utilisateur de trust</strong> nommé d'après le <strong>nom NetBIOS de l'autre domaine suivi de <code>$</code></strong> (dans FOO on trouve <code>BAR$</code>, dans BAR on trouve <code>FOO$</code>). Voler ses secrets permet de forger des tickets inter-royaumes.</p>
+<pre><code>Get-ADUser -LDAPFilter "(SamAccountName=*$)" | select SamAccountName   # → POKEMON$</code></pre>
+<div class="note"><b class="lbl">TP</b>Dans le TP1, on crée par binôme une approbation <strong>bidirectionnelle</strong> entre les deux domaines (après avoir réglé la résolution DNS croisée, par ex. redirecteurs conditionnels), on teste l'accès aux partages de l'autre domaine avec un utilisateur témoin, puis on désactive un sens et on vérifie que l'accès est coupé.</div>
+</section>
+
+<section id="c3">
+<h2><span class="n">03</span>Utilisateurs, secrets, userAccountControl</h2>
+<h3>Identifiants d'un utilisateur</h3>
+<ul>
+<li><code>SamAccountName</code> : le nom d'ouverture de session (ex. <code>anakin</code>).</li>
+<li><code>UserPrincipalName</code> (UPN) : <code>anakin@contoso.local</code>.</li>
+<li><strong>SID</strong> = SID du domaine + <strong>RID</strong> (Relative Identifier, dernier nombre, ex. 1103).</li>
+<li><code>DistinguishedName</code> (DN) : chemin LDAP de l'objet, utilisé par les requêtes LDAP.</li>
+<li><code>ObjectGUID</code> : identifiant unique de tout objet de la base (≠ SID).</li>
+</ul>
+<h3>Secrets stockés</h3>
+<p>Le mot de passe n'est <strong>jamais stocké en clair</strong>. La base conserve : le <strong>hash NT</strong> (et le <strong>hash LM</strong> pour les vieux comptes) et les <strong>clés Kerberos</strong>. Seuls les administrateurs (ou équivalents) peuvent les obtenir : <strong>DCSync</strong> ou copie de <code>C:\Windows\NTDS\ntds.dit</code>. Les ordinateurs du domaine eux-mêmes ne lisent pas ces secrets : ils délèguent l'authentification au DC.</p>
+<div class="grid2">
+<div class="card"><h4>Hash LM (obsolète)</h4><ul>
+<li>Mot de passe mis en <strong>majuscules</strong></li>
+<li>Complété/tronqué à <strong>14 caractères</strong></li>
+<li>Coupé en <strong>2 blocs de 7</strong>, chacun sert de clé <strong>DES</strong> pour chiffrer <code>KGS!+#$%</code></li>
+<li>Les deux moitiés se cassent séparément. Plus utilisé depuis Vista/2008.</li></ul></div>
+<div class="card"><h4>Hash NT</h4><ul>
+<li><code>MD4(UTF-16LE(password))</code></li>
+<li><strong>Pas de sel</strong> → tables arc-en-ciel possibles</li>
+<li>16 octets (comme LM)</li>
+<li>Souvent appelé à tort « hash NTLM » ; c'est lui qui sert au <strong>Pass-the-Hash</strong>.</li></ul></div>
+</div>
+<p>Format de dump : <code>&lt;user&gt;:&lt;rid&gt;:&lt;LM&gt;:&lt;NT&gt;:::</code>. Quand LM n'est pas utilisé, il vaut <code>aad3b435b51404eeaad3b435b51404ee</code> (LM de la chaîne vide). Le NT <code>31d6cfe0d16ae931b73c59d7e0c089c0</code> correspond à un <strong>mot de passe vide</strong>.</p>
+<pre><code>Administrator:500:aad3b435b51404eeaad3b435b51404ee:31d6cfe0d16ae931b73c59d7e0c089c0:::</code></pre>
+<p><strong>Clés Kerberos</strong> : AES256 (la plus courante, à utiliser pour rester discret), AES128, DES (obsolète), <strong>RC4 = le hash NT</strong>. Elles permettent un <em>Pass-the-Key</em>.</p>
+<h3>userAccountControl (UAC)</h3>
+<p>Attribut de <strong>drapeaux binaires</strong> (à ne pas confondre avec le « Contrôle de compte d'utilisateur » de Windows). La valeur est la <strong>somme</strong> des drapeaux.</p>
+<div class="tbl"><table>
+<tr><th>Valeur</th><th>Drapeau</th><th>Sens / intérêt</th></tr>
+<tr><td>2</td><td><code>ACCOUNTDISABLE</code></td><td>Compte désactivé</td></tr>
+<tr><td>32</td><td><code>PASSWD_NOTREQD</code></td><td>Mot de passe non requis (ne veut pas dire qu'il est vide)</td></tr>
+<tr><td>128</td><td><code>ENCRYPTED_TEXT_PWD_ALLOWED</code></td><td>Chiffrement réversible du mot de passe</td></tr>
+<tr><td>512</td><td><code>NORMAL_ACCOUNT</code></td><td>Compte utilisateur normal</td></tr>
+<tr><td>4096</td><td><code>WORKSTATION_TRUST_ACCOUNT</code></td><td>Compte ordinateur</td></tr>
+<tr><td>65536</td><td><code>DONT_EXPIRE_PASSWORD</code></td><td>Mot de passe qui n'expire jamais</td></tr>
+<tr><td>524288</td><td><code>TRUSTED_FOR_DELEGATION</code></td><td>Délégation Kerberos <strong>non contrainte</strong></td></tr>
+<tr><td>1048576</td><td><code>NOT_DELEGATED</code></td><td>« Compte sensible, ne peut pas être délégué »</td></tr>
+<tr><td>2097152</td><td><code>USE_DES_KEY_ONLY</code></td><td>Uniquement DES (faible)</td></tr>
+<tr><td>4194304</td><td><code>DONT_REQ_PREAUTH</code></td><td>Pas de pré-authentification Kerberos (ASREProast)</td></tr>
+<tr><td>16777216</td><td><code>TRUSTED_TO_AUTH_FOR_DELEGATION</code></td><td>Délégation contrainte avec <strong>transition de protocole</strong> (S4U2Self)</td></tr>
+</table></div>
+<p>Exemples du cours Microsoft : <strong>514</strong> = 512 + 2 (normal + désactivé) ; <strong>66048</strong> = 512 + 65536 (normal + n'expire jamais) ; <strong>546</strong> = 512 + 32 + 2. Modifier <code>TRUSTED_FOR_DELEGATION</code>, <code>TRUSTED_TO_AUTH_FOR_DELEGATION</code> ou <code>msDS-AllowedToDelegateTo</code> exige <strong>SeEnableDelegationPrivilege</strong>.</p>
+<div class="note"><b class="lbl">PASSWD_NOTREQD</b>Seul un opérateur ayant le droit de <em>réinitialiser</em> le mot de passe peut mettre un mot de passe vide sur un compte portant ce drapeau. Il faut le retirer après une création de compte par script et après une création manuelle de compte ordinateur.</div>
+<h3>Autres propriétés utiles à l'attaquant</h3>
+<ul>
+<li><code>Description</code> : renseigne sur le rôle, contient parfois… le mot de passe.</li>
+<li><code>AdminCount</code> : =1 si l'objet est (ou a été) protégé par <strong>AdminSDHolder</strong> ; pas toujours remis à jour.</li>
+<li><code>MemberOf</code> : attribut <strong>calculé</strong> à partir de <code>member</code> des groupes ; n'inclut <strong>pas</strong> le groupe primaire.</li>
+<li><code>PrimaryGroupID</code> : groupe primaire (513 = Domain Users).</li>
+<li><code>ServicePrincipalName</code> : services de l'utilisateur → cible du <strong>Kerberoast</strong>.</li>
+<li><code>msDS-AllowedToDelegateTo</code> : services cibles de la délégation contrainte.</li>
+</ul>
+<h3>Comptes importants</h3>
+<ul>
+<li><strong>Administrator</strong> (RID <strong>500</strong>) : compte le plus privilégié du domaine par défaut.</li>
+<li><strong>Guest</strong> (RID 501), <strong>krbtgt</strong> (RID <strong>502</strong>) : ses secrets chiffrent les TGT ; le compromettre = <strong>Golden Ticket</strong>. Il ne se compromet en général qu'en dumpant la base (donc en étant déjà admin du domaine).</li>
+<li><strong>Comptes ordinateurs</strong> : classe <code>Computer</code> (sous-classe de <code>User</code>), nom = hostname + <code>$</code> (<code>DC01$</code>, <code>WS01-10$</code>). Attributs <code>OperatingSystem</code>, <code>OperatingSystemVersion</code>. <code>Get-ADUser</code> ne les liste pas, mais <code>Get-ADObject -LDAPFilter "objectClass=User"</code> si.</li>
+<li><strong>Comptes de trust</strong> : <code>NOMNETBIOS$</code>, apparaissent dans <code>Get-ADUser</code>.</li>
+</ul>
+<p>Lister les utilisateurs ne demande <strong>aucun privilège</strong> : <code>net user /domain</code>, <code>Get-ADUser -Filter *</code>.</p>
+</section>
+
+<section id="c4">
+<h2><span class="n">04</span>Groupes, portées et méthode AGDLP</h2>
+<p>Les groupes permettent d'attribuer des permissions à un ensemble d'utilisateurs. Comme les utilisateurs, ils sont identifiés par <code>SamAccountName</code> ou SID. <code>Get-ADGroup -Filter *</code>, <code>Get-ADGroup "Domain Admins" -Properties members,memberof</code>.</p>
+<h3>Groupes d'administration</h3>
+<ul>
+<li><strong>Domain Admins</strong> (RID 512, portée <em>Global</em>) : administrateurs du domaine ; membre du groupe <em>Administrators</em> du domaine <strong>et</strong> des groupes Administrateurs locaux de toutes les machines jointes.</li>
+<li><strong>Enterprise Admins</strong> (RID 519, portée <em>Universal</em>) : admin de <strong>toute la forêt</strong> ; n'existe que dans le <strong>domaine racine</strong>, ajouté au groupe Administrators de chaque domaine.</li>
+<li><strong>Administrators</strong> (BUILTIN, portée <em>Domain Local</em>).</li>
+<li><strong>Schema Admins</strong> : peuvent modifier le schéma.</li>
+</ul>
+<h3>Autres groupes sensibles</h3>
+<div class="tbl"><table>
+<tr><th>Groupe</th><th>Risque</th></tr>
+<tr><td>DNSAdmins</td><td>Exécution de code comme <strong>SYSTEM sur les DC</strong> via une DLL arbitraire chargée par le service DNS.</td></tr>
+<tr><td>Account Operators</td><td>Modifie les membres de nombreux groupes (pas les groupes d'admin) mais peut modifier <em>Server Operators</em>.</td></tr>
+<tr><td>Backup Operators</td><td>Sauvegarde/restaure des fichiers sur les DC et peut s'y connecter → lecture de NTDS.dit.</td></tr>
+<tr><td>Print Operators</td><td>Peut ouvrir une session sur les DC.</td></tr>
+<tr><td>Server Operators</td><td>Ouvre une session sur les DC et gère leur configuration.</td></tr>
+<tr><td>Remote Desktop Users</td><td>Connexion RDP (sur un DC si le groupe du domaine est utilisé).</td></tr>
+<tr><td>Group Policy Creator Owners</td><td>Peut créer/éditer des GPO.</td></tr>
+<tr><td>Exchange Windows Permissions</td><td>Historiquement WriteDacl sur l'objet domaine → DCSync (si non mis à jour).</td></tr>
+<tr><td>Protected Users</td><td>Groupe <em>défensif</em> (voir ci-dessous).</td></tr>
+</table></div>
+<h3>Protected Users (Windows Server 2012 R2)</h3>
+<p>Ses membres ne peuvent pas : s'authentifier en <strong>NTLM</strong> (Kerberos uniquement), utiliser <strong>DES ou RC4</strong> en pré-authentification Kerberos, être <strong>délégués</strong> (contrainte ou non), renouveler leur TGT au-delà de <strong>4 heures</strong>. Côté poste : pas de cache WDigest, pas de cache du hash NT, pas de cache via CredSSP. Utile contre NTLM relay, Pass-the-Hash et abus de délégation. À réserver aux <strong>comptes privilégiés</strong> (pas aux comptes de service/ordinateurs).</p>
+<h3>Portées des groupes</h3>
+<div class="tbl"><table>
+<tr><th>Portée</th><th>Membres possibles</th><th>Permissions accordables</th><th>Exemple</th></tr>
+<tr><td><strong>Universal</strong></td><td>Comptes/groupes de toute la forêt</td><td>Dans la forêt ou les forêts approbatrices</td><td>Enterprise Admins</td></tr>
+<tr><td><strong>Global</strong></td><td>Uniquement le <strong>même domaine</strong></td><td>Dans les domaines de la forêt ou approbateurs</td><td>Domain Admins</td></tr>
+<tr><td><strong>Domain Local</strong></td><td>Domaine courant + tout domaine approuvé</td><td>Uniquement dans <strong>son</strong> domaine</td><td>Administrators</td></tr>
+</table></div>
+<p>Les groupes et utilisateurs du domaine peuvent aussi être membres des <strong>groupes locaux</strong> des machines (Domain Admins ∈ Administrateurs locaux).</p>
+<h3>AGDLP (utilisé dans le TP pour les droits NTFS)</h3>
+<p><strong>A</strong>ccounts → <strong>G</strong>lobal groups → <strong>D</strong>omain <strong>L</strong>ocal groups → <strong>P</strong>ermissions. On place les comptes dans des groupes <em>globaux</em> (par fonction : GG_RT1A, GG_Enseignants), ces groupes globaux dans des groupes de <em>domaine local</em> (par ressource et niveau d'accès : DL_Partage_Apprenants_RW), et on donne les permissions NTFS/partage <strong>uniquement</strong> aux groupes de domaine local. Avantage : marche à travers les approbations (un DL accepte des groupes globaux d'un domaine approuvé).</p>
+</section>
+
+<section id="c5">
+<h2><span class="n">05</span>Contrôleurs de domaine, ports et dump de la base</h2>
+<p>Le DC exécute <strong>AD DS</strong>, détient la base <code>C:\Windows\NTDS\ntds.dit</code> et fournit authentification, autorisation, résolution de noms… Plusieurs DC répliquent entre eux pour répartir la charge et éviter un point unique de défaillance. Le DC doit être <strong>joignable de partout</strong> alors que son accès doit être réservé aux admins du domaine.</p>
+<h3>Découvrir les DC</h3>
+<pre><code>nslookup -q=srv _ldap._tcp.dc._msdcs.contoso.local   # sans authentification (DNS)
+nltest /dclist:contoso.local                         # nécessite un utilisateur
+set l   /   echo %LOGONSERVER%                        # DC qui a authentifié la session</code></pre>
+<h3>Ports typiques d'un DC</h3>
+<div class="tbl"><table>
+<tr><th>Port</th><th>Service</th></tr>
+<tr><td>42</td><td>WINS (résolution NetBIOS centralisée)</td></tr>
+<tr><td>53</td><td>DNS</td></tr>
+<tr><td>88</td><td>Kerberos</td></tr>
+<tr><td>135</td><td>RPC Endpoint Mapper</td></tr>
+<tr><td>137 / 139</td><td>NetBIOS Name Service / NetBIOS Session Service</td></tr>
+<tr><td>389 / 636</td><td>LDAP / LDAPS</td></tr>
+<tr><td>445</td><td>SMB (fichiers + RPC via named pipes)</td></tr>
+<tr><td>464</td><td>kpasswd (changement de mot de passe Kerberos)</td></tr>
+<tr><td>593</td><td>RPC over HTTP Endpoint Mapper</td></tr>
+<tr><td>3268 / 3269</td><td>LDAP Global Catalog / LDAPS GC</td></tr>
+<tr><td>3389</td><td>RDP (selon configuration)</td></tr>
+<tr><td>5985 / 5986</td><td>WinRM HTTP / HTTPS (PowerShell Remoting)</td></tr>
+<tr><td>9389</td><td>ADWS (Active Directory Web Services)</td></tr>
+<tr><td>49152-65535</td><td>Ports RPC dynamiques</td></tr>
+</table></div>
+<h3>Dumper la base (une fois admin du domaine)</h3>
+<ul>
+<li><strong>Localement sur le DC</strong> : copier <code>ntds.dit</code> avec <code>ntdsutil</code> (IFM) ou <code>vssadmin</code> (cliché instantané), plus la ruche SYSTEM pour la clé de démarrage.</li>
+<li><strong>À distance : DCSync</strong> (protocole DRSR/DRSUAPI) (outils type mimikatz ou impacket). Requiert les droits étendus <strong>DS-Replication-Get-Changes</strong> et <strong>DS-Replication-Get-Changes-All</strong> sur l'objet domaine.</li>
+</ul>
+<div class="note trap"><b class="lbl">Attention</b>Un DCSync de tous les comptes d'un gros domaine peut saturer la mémoire du DC et le faire tomber.</div>
+</section>
+
+<section id="c6">
+<h2><span class="n">06</span>Postes Windows : découverte et connexion</h2>
+<h3>Découverte</h3>
+<ul>
+<li>Avec un compte : requête LDAP <code>(objectclass=computer)</code> → <code>dNSHostName</code>, <code>operatingSystem</code>.</li>
+<li>Sans compte : scan <strong>NetBIOS 137</strong> (<code>nbtscan</code>, nmap nbtstat), scan <strong>SMB 445</strong> avec <code>ntlm-info</code> / nmap <code>smb-os-discovery</code> (le message NTLM CHALLENGE révèle nom, domaine, version), ports 135/139.</li>
+</ul>
+<h3>Exécuter des commandes à distance</h3>
+<div class="tbl"><table>
+<tr><th>Méthode</th><th>Ports</th><th>Remarques</th></tr>
+<tr><td>RPC/SMB : PsExec, <code>psexec.py</code>, <code>wmiexec.py</code>, <code>*exec.py</code></td><td>445 (+135 pour wmiexec)</td><td>PsExec dépose un binaire via le partage <code>ADMIN$</code> et crée un service (SCMR) → shell <code>nt authority\system</code>. Accepte aussi une authentification par hash NT (Pass-the-Hash).</td></tr>
+<tr><td>PowerShell Remoting (WinRM) : <code>Enter-PSSession</code>, evil-winrm</td><td>5985/5986</td><td>Activé par défaut sur Windows Server (depuis 2012 R2). Mot de passe, hash NT ou ticket injecté (Rubeus/mimikatz).</td></tr>
+<tr><td>RDP : <code>mstsc</code>, xfreerdp</td><td>3389</td><td>Envoie le <strong>mot de passe en clair</strong> à la cible (CredSSP) → mis en cache dans LSASS. Pas de PtH par défaut ; le mode <strong>Restricted Admin</strong> (<code>mstsc /restrictedadmin</code>) n'envoie pas le mot de passe, ce qui rend en contrepartie le PtH possible.</td></tr>
+</table></div>
+<div class="note"><b class="lbl">Kerberos vs NTLM</b>Avec Kerberos il faut cibler la machine par son <strong>nom</strong> (DNS ou NetBIOS), pas par son IP : sinon <code>KDC_ERR_S_PRINCIPAL_UNKNOWN</code>. À l'inverse, utiliser l'IP (<code>dir \\192.168.100.2\C$</code>) force NTLM avec les outils Windows.</div>
+</section>
+
+<section id="c7">
+<h2><span class="n">07</span>Où sont stockés les identifiants sur un poste Windows ?</h2>
+<p>Comprendre où Windows garde des secrets permet de savoir <strong>ce qu'il faut protéger</strong> et de répondre à l'objectif 2 du TP (« la récupération des condensats est-elle possible, avec quels prérequis ? »).</p>
+<h3>LSASS (Local Security Authority Subsystem Service)</h3>
+<p><code>lsass.exe</code> gère l'authentification. Après un <strong>logon interactif</strong> (console, <code>runas</code>, RDP), il garde en mémoire de quoi assurer le <strong>SSO</strong> : hash NT (SSP MSV/NTLM), tickets et clés Kerberos (SSP Kerberos), et sur les systèmes anciens ou mal configurés le mot de passe en clair (SSP <strong>WDigest</strong>, clé <code>UseLogonCredential</code>).</p>
+<div class="note"><b class="lbl">À retenir</b>Un utilisateur authentifié à distance en <strong>NTLM ou Kerberos</strong> (logon réseau : partage, PsExec, WinRM) <strong>ne laisse pas</strong> ses identifiants dans LSASS (sauf délégation Kerberos). Un logon <strong>RDP</strong> ou <strong>local</strong> en laisse.</div>
+<p>Lire la mémoire de LSASS exige le privilège <strong>SeDebugPrivilege</strong> (administrateurs locaux) ou un vidage mémoire de LSASS. Un utilisateur standard ne peut pas le faire.</p>
+<p><strong>Protections</strong> : <strong>Credential Guard</strong> (isole les secrets grâce à la virtualisation, VBS), <strong>LSASS en PPL</strong> (Protected Process Light, <code>RunAsPPL</code>), WDigest désactivé, groupe <strong>Protected Users</strong>, alerte EDR sur tout accès/dump de LSASS.</p>
+<h3>Registre : ruches SAM, SECURITY, SYSTEM</h3>
+<ul>
+<li><strong>SAM</strong> : hashes NT des <strong>comptes locaux</strong>. Dangereux si le mot de passe de l'Administrateur local est le même partout → d'où <strong>LAPS</strong>.</li>
+<li><strong>SECURITY → LSA secrets</strong> (lisibles par SYSTEM seulement) : mot de passe du <strong>compte machine</strong> (<code>$MACHINE.ACC</code>, changé tous les <strong>30 jours</strong>), mots de passe des comptes de <strong>services</strong> (<code>_SC_&lt;service&gt;</code>), mot de passe d'<strong>auto-logon</strong> (<code>DefaultPassword</code>), clés maîtres <strong>DPAPI</strong> (<code>DPAPI_SYSTEM</code>), clé <code>NL$KM</code> qui chiffre le cache des connexions du domaine.</li>
+<li><strong>Domain Cached Credentials (DCC2 / MSCACHEv2)</strong> : empreintes des derniers utilisateurs du domaine connectés, pour ouvrir une session si le DC est injoignable. <strong>Inutilisables en Pass-the-Hash</strong>, seulement cassables hors ligne.</li>
+<li><strong>SYSTEM</strong> : contient la <strong>BootKey / SysKey</strong> qui chiffre SAM et SECURITY → il faut les trois ruches ensemble pour exploiter une copie.</li>
+</ul>
+<h3>Autres emplacements</h3>
+<p>Historique PowerShell (<code>…\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt</code>), scripts et fichiers de configuration, navigateurs, attribut <code>Description</code> des comptes, fichiers GPP (<code>cpassword</code>) dans SYSVOL.</p>
+<h3>Prérequis à la récupération de condensats (objectif 2)</h3>
+<div class="tbl"><table>
+<tr><th>Source</th><th>Prérequis</th><th>Ce qu'on obtient</th></tr>
+<tr><td>Mémoire LSASS</td><td>Admin local (SeDebugPrivilege) ou SYSTEM ; une session interactive/RDP de la victime encore ouverte ; pas de Credential Guard / PPL efficace</td><td>Hash NT, clés/tickets Kerberos, parfois mot de passe clair (WDigest)</td></tr>
+<tr><td>Ruches SAM + SYSTEM</td><td>Admin local / SYSTEM</td><td>Hashes NT des comptes locaux</td></tr>
+<tr><td>Ruches SECURITY + SYSTEM</td><td>Admin local / SYSTEM</td><td>LSA secrets, DCC2 (cassables, non rejouables)</td></tr>
+<tr><td>NTDS.dit / DCSync</td><td>Admin du domaine ou droits de réplication</td><td>Secrets de tous les comptes du domaine</td></tr>
+</table></div>
+<div class="note trap"><b class="lbl">Cas du TP</b>Avec un <strong>simple utilisateur</strong>, la récupération directe est <strong>impossible</strong> : il faut d'abord une élévation de privilèges locale. Mais l'administrateur qui s'est connecté en <strong>RDP puis localement</strong> a laissé ses identifiants dans LSASS <strong>et</strong> une entrée DCC2 dans le registre : c'est exactement le risque que la maquette veut mettre en évidence.</div>
+</section>
+
+<section id="c8">
+<h2><span class="n">08</span>La base NTDS : classes, propriétés, SID, DN, partitions</h2>
+<h3>Classes et propriétés</h3>
+<ul>
+<li>Le <strong>schéma</strong> définit des <strong>classes</strong> (User, Computer, Group…) avec héritage : <code>Computer</code> est une sous-classe de <code>User</code> ; toutes héritent de <code>Top</code>.</li>
+<li><code>objectClass</code> liste la classe de l'objet et toutes ses classes parentes. Les <strong>classes auxiliaires</strong> (ex. <em>Security-Principal</em>, qui apporte <code>SAMAccountName</code> et <code>objectSid</code>) n'y apparaissent pas.</li>
+<li>Tout utilisateur authentifié peut lire <strong>presque tout</strong>. Exceptions : les mots de passe (<code>unicodePwd</code>, <code>userPassword</code> en <strong>écriture seule</strong>) et les <strong>attributs confidentiels</strong> (drapeau <strong>128</strong> dans <code>searchFlags</code>, lecture nécessitant en plus le droit <strong>CONTROL_ACCESS</strong>) — ex. mot de passe LAPS <code>ms-Mcs-AdmPwd</code>.</li>
+<li><strong>Validated writes</strong> : écritures soumises à conditions (ex. Validated-SPN, Self-Membership). <strong>Property sets</strong> : ensembles de propriétés pour déléguer en bloc.</li>
+</ul>
+<h3>Principaux et SID</h3>
+<p>Un <strong>principal</strong> est une entité de sécurité (utilisateur, groupe, ordinateur), identifiée par un <strong>SID</strong>. Trois familles : <strong>SID de domaine</strong>, <strong>SID de principal</strong> (= SID domaine + RID), <strong>SID bien connus</strong>.</p>
+<div class="tbl"><table>
+<tr><th>SID / RID</th><th>Correspond à</th></tr>
+<tr><td><code>S-1-1-0</code></td><td>Everyone (Tout le monde)</td></tr>
+<tr><td><code>S-1-5-7</code></td><td>Anonymous Logon</td></tr>
+<tr><td><code>S-1-5-10</code></td><td>Principal Self (l'objet lui-même dans un descripteur)</td></tr>
+<tr><td><code>S-1-5-11</code></td><td>Authenticated Users</td></tr>
+<tr><td><code>S-1-5-18</code></td><td>Local System (SYSTEM)</td></tr>
+<tr><td><code>S-1-5-32-544</code></td><td>BUILTIN\Administrators</td></tr>
+<tr><td><code>S-1-5-113</code> / <code>S-1-5-114</code></td><td>Compte local / Compte local membre des Administrateurs</td></tr>
+<tr><td>RID 500 / 501 / 502</td><td>Administrator / Guest / krbtgt</td></tr>
+<tr><td>RID 512 / 513 / 515 / 516</td><td>Domain Admins / Domain Users / Domain Computers / Domain Controllers</td></tr>
+<tr><td>RID 518 / 519</td><td>Schema Admins / Enterprise Admins (domaine racine)</td></tr>
+</table></div>
+<h3>Distinguished Name (DN)</h3>
+<p>Chemin de l'objet dans la hiérarchie, ex. <code>CN=Administrator,CN=Users,DC=contoso,DC=local</code>.</p>
+<ul>
+<li><strong>DC</strong> (Domain Component) : parties du nom de domaine (<code>it.domain.com</code> → <code>DC=it,DC=domain,DC=com</code>).</li>
+<li><strong>OU</strong> (Organizational Unit) : <strong>organise</strong> les objets et permet de <strong>lier des GPO</strong>. Un groupe sert à <strong>attribuer des permissions</strong> ; on ne lie pas de GPO à un groupe. Les groupes synchronisés automatiquement avec une OU s'appellent des <em>shadow groups</em>.</li>
+<li><strong>CN</strong> (Common Name) : nom de l'objet ou d'un conteneur (<code>CN=Users</code> est un conteneur, pas une OU).</li>
+</ul>
+<h3>Partitions</h3>
+<ul>
+<li><strong>Domain</strong> : objets du domaine (partition par défaut des outils).</li>
+<li><strong>Configuration</strong> : configuration de la forêt (sites, alias HOST, SID bien connus…).</li>
+<li><strong>Schema</strong> : définitions des classes et attributs.</li>
+<li><strong>DomainDnsZones</strong> / <strong>ForestDnsZones</strong> : enregistrements DNS intégrés à AD.</li>
+</ul>
+<h3>Catalogue global (GC)</h3>
+<p>DC qui contient en plus une copie <strong>partielle en lecture seule</strong> des objets des autres domaines de la forêt (sous-ensemble d'attributs). Interrogeable en LDAP sur <strong>3268</strong> (3269 en TLS).</p>
+<h3>Services et SPN</h3>
+<p>Un service AD est déclaré par un <strong>Service Principal Name</strong> : <code>classe_service/machine[:port]</code>, ex. <code>ldap/dc01.contoso.local</code>. Le SPN est stocké sur le compte qui exécute le service. La classe <strong>HOST</strong> est un alias de nombreux services (cifs, http, schedule, spooler…). Un SPN placé sur un <strong>compte utilisateur</strong> au mot de passe faible est exposé au <strong>Kerberoasting</strong> (cassage hors ligne) : d'où des mots de passe longs ou des <strong>gMSA</strong> pour les comptes de service.</p>
+</section>
+
+<section id="c9">
+<h2><span class="n">09</span>Interroger l'annuaire</h2>
+<div class="tbl"><table>
+<tr><th>Protocole</th><th>Usage</th></tr>
+<tr><td><strong>LDAP</strong> 389/636 (GC 3268/3269)</td><td>Lecture et modification de la base. Outils : <code>ldapsearch</code>, PowerView, ADExplorer, .NET <code>DirectorySearcher</code>, <code>[ADSI]</code>, <code>dsquery</code>/<code>dsget</code>.</td></tr>
+<tr><td><strong>ADWS</strong> 9389</td><td>Web services SOAP introduits avec 2008 R2, accepte les filtres LDAP. Utilisé par le <strong>module PowerShell ActiveDirectory</strong> (<code>Get-ADUser</code>…).</td></tr>
+<tr><td>DNS</td><td>Résolution de noms, données issues de l'annuaire si zone intégrée.</td></tr>
+<tr><td><strong>SAMR</strong></td><td>Infos de base sur utilisateurs/groupes (<code>net user /domain</code>).</td></tr>
+<tr><td><strong>DRSR</strong></td><td>Réplication entre DC ; avec les droits suffisants, permet de récupérer les secrets (DCSync).</td></tr>
+<tr><td>Kerberos / kpasswd 88/464</td><td>Tickets ; changement de mot de passe.</td></tr>
+<tr><td><strong>Netlogon</strong> (NRPC)</td><td>Authentification des utilisateurs par les machines (NTLM pass-through). Protocole touché par Zerologon.</td></tr>
+</table></div>
+<h3>Filtres LDAP</h3>
+<p>Syntaxe préfixée : <code>(&amp;(objectClass=group)(member=*))</code> = groupes ayant des membres. Opérateurs <code>&amp;</code> (ET), <code>|</code> (OU), <code>!</code> (NON). Règles de correspondance :</p>
+<ul>
+<li><code>1.2.840.113556.1.4.803</code> : <strong>ET bit à bit</strong> (tester un drapeau UAC).</li>
+<li><code>1.2.840.113556.1.4.804</code> : OU bit à bit.</li>
+<li><code>1.2.840.113556.1.4.1941</code> : <strong>LDAP_MATCHING_RULE_IN_CHAIN</strong>, appartenance récursive (groupes imbriqués).</li>
+</ul>
+<pre><code>(&amp;(objectCategory=person)(objectClass=user)(!(userAccountControl:1.2.840.113556.1.4.803:=2)))   # utilisateurs actifs
+(memberOf:1.2.840.113556.1.4.1941:=CN=Domain Admins,CN=Users,DC=contoso,DC=com)             # DA, imbrication incluse
+(&amp;(objectCategory=computer)(userAccountControl:1.2.840.113556.1.4.803:=524288))                # délégation non contrainte</code></pre>
+<p>Dans le TP : <code>$s = New-Object System.DirectoryServices.DirectorySearcher; $s.FindAll()</code> liste toutes les entrées de l'annuaire.</p>
+</section>
+
+<section id="c10">
+<h2><span class="n">10</span>Authentification : GSS-API, SSPI, SSP, SPNEGO</h2>
+<p>Deux protocoles d'authentification réseau en AD : <strong>Kerberos</strong> (préféré pour les comptes du domaine) et <strong>NTLM</strong> (seul possible pour les <strong>comptes locaux</strong> et en <strong>workgroup</strong>).</p>
+<ul>
+<li><strong>GSS-API</strong> (RFC 2743, liaison C RFC 2744) : interface générique d'<strong>authentification</strong> (pas d'autorisation) ; fonctions <code>gss_init_sec_context</code>, <code>gss_accept_sec_context</code>, <code>gss_wrap</code>/<code>gss_get_mic</code> (intégrité/confidentialité).</li>
+<li><strong>SSPI</strong> : variante propriétaire Microsoft (<code>InitializeSecurityContext</code>, <code>AcceptSecurityContext</code>).</li>
+<li><strong>SPNEGO</strong> : négociation du mécanisme (messages <code>NegTokenInit</code> / <code>NegTokenResp</code>), implémentée par le <strong>Negotiate SSP</strong>.</li>
+</ul>
+<div class="tbl"><table>
+<tr><th>SSP</th><th>DLL</th><th>Rôle</th></tr>
+<tr><td>Kerberos</td><td><code>kerberos.dll</code></td><td>Authentification Kerberos, cache tickets et clés</td></tr>
+<tr><td>NTLM (MSV)</td><td><code>msv1_0.dll</code></td><td>Authentification NTLM, cache des hashes NT</td></tr>
+<tr><td>Negotiate</td><td><code>secur32.dll</code></td><td>SPNEGO : choisit Kerberos ou NTLM</td></tr>
+<tr><td>Digest</td><td><code>wdigest.dll</code></td><td>HTTP Digest ; garde le mot de passe en clair si activé</td></tr>
+<tr><td>Secure Channel</td><td><code>schannel.dll</code></td><td>SSL/TLS</td></tr>
+<tr><td>CredSSP</td><td><code>credssp.dll</code></td><td>Canal TLS puis envoi des identifiants complets (RDP, PS remoting CredSSP)</td></tr>
+</table></div>
+<p>Des SSP personnalisés peuvent être déclarés dans <code>HKLM\SYSTEM\CurrentControlSet\Control\Lsa\Security Packages</code> : un SSP malveillant peut capter les mots de passe, d'où la surveillance de cette clé.</p>
+</section>
+
+<section id="c11">
+<h2><span class="n">11</span>NTLM : fonctionnement, attaques, protections</h2>
+<h3>Vocabulaire</h3>
+<ul>
+<li><strong>NTLM / Net-NTLM</strong> : le protocole réseau. <strong>NTLMv2</strong> : version 2. <strong>NTLM2</strong> : NTLMv1 renforcé.</li>
+<li><strong>Réponse NTLM (Net-NTLM hash)</strong> : réponse au challenge, calculée à partir du hash NT.</li>
+<li><strong>Hash NT</strong> : secret dérivé du mot de passe (souvent mal nommé « hash NTLM »).</li>
+</ul>
+<h3>Les 3 messages</h3>
+<ol>
+<li><strong>NEGOTIATE</strong> : le client annonce ses options.</li>
+<li><strong>CHALLENGE</strong> : le serveur envoie un défi aléatoire + des infos (nom machine, domaine, version).</li>
+<li><strong>AUTHENTICATE</strong> : le client répond (calcul avec son hash NT), envoie éventuellement une clé de session chiffrée et un <strong>MIC</strong>.</li>
+</ol>
+<p>NTLM est <strong>encapsulé</strong> dans un protocole applicatif (SMB, LDAP, HTTP…). Le hash NT ne circule jamais. Pour un compte du domaine, le serveur transmet la réponse au <strong>DC via Netlogon</strong> (<code>NetrLogonSamLogonWithFlags</code>) qui la vérifie ; entre domaines, la vérification passe par le trust.</p>
+<div class="grid2">
+<div class="card"><h4>NTLMv1</h4><p>Réponse = défi chiffré en <strong>DES</strong> avec le hash NT. Ne protège pas les drapeaux ni le MIC → altérable par un relais, et réponses très rapides à casser. <strong>À interdire.</strong></p></div>
+<div class="card"><h4>NTLMv2</h4><p><strong>HMAC-MD5</strong> sur défi serveur + défi client + horodatage + AvPairs (dont le drapeau indiquant la présence du MIC). Le <strong>MIC</strong> protège l'intégrité des 3 messages.</p></div>
+</div>
+<h3>Risques liés à NTLM</h3>
+<ul>
+<li><strong>Reconnaissance</strong> : le CHALLENGE révèle nom de machine, domaine, version (même depuis Internet via OWA).</li>
+<li><strong>Force brute</strong> : test de mots de passe via SMB/HTTP/MSSQL ; risque de verrouillage, détectable (trafic vers les DC, Defender for Identity).</li>
+<li><strong>Pass-the-Hash</strong> : le hash NT suffit à calculer les réponses, sans connaître le mot de passe. Ne génère pas d'échec d'authentification.</li>
+<li><strong>Relais NTLM</strong> : un intermédiaire relaie l'authentification d'une victime vers un autre serveur. Il ne connaît pas la clé de session : si la <strong>signature</strong> est exigée, le relais échoue.</li>
+<li><strong>Capture/cassage</strong> de réponses Net-NTLM (empoisonnement LLMNR/NBT-NS…) ; v1 bien plus rapide à casser que v2.</li>
+</ul>
+<h3>Signature par défaut</h3>
+<ul>
+<li><strong>SMB</strong> : les <strong>DC exigent</strong> la signature SMB ; les autres serveurs ne l'exigent pas par défaut.</li>
+<li><strong>LDAP</strong> : signature négociée mais <strong>non exigée</strong> par défaut sur les DC.</li>
+<li><strong>HTTP</strong> : pas de signature → source idéale de relais vers LDAP ou SMB.</li>
+<li>Relais SMB2 → LDAP signé : échec (SMB2 positionne toujours le drapeau de signature). LDAP → SMB2 non exigé : possible.</li>
+</ul>
+<h3>Protections</h3>
+<ul>
+<li>Exiger la signature : <em>Microsoft network server: Digitally sign communications (always)</em>, <em>Domain controller: LDAP server signing requirements</em>.</li>
+<li><strong>Channel Binding / EPA</strong> : le SPN visé (service binding) ou un hash du certificat TLS (CBT) est inclus dans l'AUTHENTICATE ; un relais vers un autre service/serveur est rejeté. <em>LDAP server channel binding token requirements</em>, HTTPS + Extended Protection.</li>
+<li>Restreindre/auditer NTLM (<em>Restrict NTLM</em>…), désactiver NTLMv1, Protected Users pour les comptes à privilèges.</li>
+</ul>
+<h3>LmCompatibilityLevel</h3>
+<p><code>HKLM\SYSTEM\CurrentControlSet\Control\Lsa\LmCompatibilityLevel</code> (GPO <em>Network security: LAN Manager authentication level</em>).</p>
+<div class="tbl"><table>
+<tr><th>Niveau</th><th>Le client envoie</th><th>Le DC accepte</th></tr>
+<tr><td>0</td><td>LM et NTLM</td><td>LM, NTLM, NTLMv2</td></tr>
+<tr><td>1</td><td>LM, NTLM (+ session security v2 si négociée)</td><td>LM, NTLM, NTLMv2</td></tr>
+<tr><td>2</td><td>NTLM uniquement</td><td>LM, NTLM, NTLMv2</td></tr>
+<tr><td>3</td><td>NTLMv2 uniquement</td><td>LM, NTLM, NTLMv2</td></tr>
+<tr><td>4</td><td>NTLMv2 uniquement</td><td>refuse <strong>LM</strong></td></tr>
+<tr><td><strong>5</strong></td><td>NTLMv2 uniquement</td><td>refuse <strong>LM et NTLM</strong> (recommandé)</td></tr>
+</table></div>
+</section>
+
+<section id="c12">
+<h2><span class="n">12</span>Types de logon</h2>
+<div class="tbl"><table>
+<tr><th>Type (n°)</th><th>Quand</th><th>Identifiants en cache sur la cible ?</th><th>Droit requis</th></tr>
+<tr><td>Interactive (2)</td><td>Console physique, <code>runas</code></td><td><strong>Oui</strong> (LSASS ; + DCC2)</td><td>SeInteractiveLogonRight</td></tr>
+<tr><td>Network (3)</td><td>SMB, RPC, PsExec, WinRM par défaut</td><td><strong>Non</strong> (sauf délégation)</td><td>SeNetworkLogonRight</td></tr>
+<tr><td>Batch (4)</td><td>Tâches planifiées</td><td>Oui à l'exécution</td><td>SeBatchLogonRight</td></tr>
+<tr><td>Service (5)</td><td>Service lancé sous un compte</td><td>Oui ; mot de passe dans les <strong>LSA secrets</strong></td><td>SeServiceLogonRight</td></tr>
+<tr><td>NetworkCleartext (8)</td><td>PS Remoting avec <strong>CredSSP</strong></td><td><strong>Oui</strong> (mot de passe envoyé)</td><td>—</td></tr>
+<tr><td>NewCredentials (9)</td><td><code>runas /netonly</code></td><td>Oui en local, utilisés seulement pour le réseau, non vérifiés à la saisie (honey credentials possibles)</td><td>—</td></tr>
+<tr><td>RemoteInteractive (10)</td><td><strong>RDP</strong></td><td><strong>Oui</strong> (CredSSP envoie le mot de passe)</td><td>SeRemoteInteractiveLogonRight / Remote Desktop Users</td></tr>
+</table></div>
+<p>Exemple : <em>Backup Operators</em> ont SeBatchLogonRight mais ne peuvent pas créer de tâche par défaut. Le logon Batch/Service a lieu à l'<strong>exécution</strong>, pas à la création.</p>
+</section>
+
+<section id="c13">
+<h2><span class="n">13</span>Autorisation : descripteurs de sécurité, ACL, ACE</h2>
+<p>Chaque objet AD a un <strong>descripteur de sécurité</strong> (attribut <code>nTSecurityDescriptor</code>, binaire ou format SDDL) contenant : <strong>propriétaire</strong>, groupe primaire, <strong>DACL</strong> (qui a accès à quoi) et <strong>SACL</strong> (quels accès journaliser).</p>
+<h3>ACE</h3>
+<p>Une ACL est une liste d'<strong>ACE</strong> : type (allow/deny/audit), principal (SID), masque d'accès (droits), type d'objet (GUID d'un droit étendu, d'une propriété ou d'une classe enfant), type d'héritage.</p>
+<h3>Ordre de priorité</h3>
+<ol><li>Refus explicite</li><li>Autorisation explicite</li><li>Refus hérité</li><li>Autorisation héritée</li></ol>
+<div class="note trap"><b class="lbl">Piège</b>Le <strong>propriétaire</strong> a implicitement <strong>WriteDacl</strong>. Une DACL <strong>NULL</strong> (absente) = <strong>tout le monde</strong> a tous les droits ; une DACL <strong>vide</strong> (sans ACE) = <strong>personne</strong> n'a accès.</div>
+<h3>Droits</h3>
+<div class="tbl"><table>
+<tr><th>Droit</th><th>Effet</th></tr>
+<tr><td>ReadControl / WriteDacl / WriteOwner</td><td>Lire le descripteur / modifier la DACL / changer le propriétaire</td></tr>
+<tr><td>CreateChild / DeleteChild / DeleteTree / Delete</td><td>Gestion d'objets enfants / suppression</td></tr>
+<tr><td>ListContents / ListObject</td><td>Lister ; sans les deux, l'objet est masqué</td></tr>
+<tr><td>ReadProperty / WriteProperty</td><td>Lire/écrire une propriété (toutes si GUID nul) ; ReadProperty ne donne pas les confidentielles</td></tr>
+<tr><td>WritePropertyExtended</td><td>Validated write, ex. <strong>Self-Membership</strong> (s'ajouter soi-même à un groupe)</td></tr>
+<tr><td>ControlAccess</td><td>Droits étendus ou lecture d'attribut confidentiel</td></tr>
+<tr><td>GenericRead / GenericWrite / GenericExecute / <strong>GenericAll</strong></td><td>Regroupements ; GenericAll = contrôle total</td></tr>
+</table></div>
+<p>Droits étendus clés : <strong>User-Force-Change-Password</strong> (réinitialiser sans connaître l'ancien mot de passe, ≠ User-Change-Password), <strong>DS-Replication-Get-Changes</strong> + <strong>DS-Replication-Get-Changes-All</strong> sur le domaine (DCSync).</p>
+<h3>ACL mal configurées : ce qu'elles permettent</h3>
+<div class="tbl"><table>
+<tr><th>Droit sur…</th><th>Conséquence</th></tr>
+<tr><td>Utilisateur : Force-Change-Password / GenericAll</td><td>Prise de contrôle du compte</td></tr>
+<tr><td>Utilisateur : écriture du SPN</td><td>Le rendre Kerberoastable</td></tr>
+<tr><td>Utilisateur : écriture de <code>scriptPath</code></td><td>Script exécuté à sa prochaine ouverture de session</td></tr>
+<tr><td>Groupe : écriture de <code>member</code></td><td>S'ajouter au groupe</td></tr>
+<tr><td>Ordinateur : <code>msDS-AllowedToActOnBehalfOfOtherIdentity</code></td><td>Délégation RBCD → admin de la machine</td></tr>
+<tr><td>Ordinateur : lecture de <code>ms-Mcs-AdmPwd</code></td><td>Mot de passe admin local LAPS</td></tr>
+<tr><td>Domaine : droits de réplication</td><td>DCSync</td></tr>
+<tr><td>GPO : <code>gPCFileSysPath</code></td><td>Exécution de code sur toutes les machines liées</td></tr>
+<tr><td>WriteDacl / WriteOwner</td><td>S'attribuer n'importe quel droit</td></tr>
+</table></div>
+<p><strong>BloodHound</strong> représente précisément ces relations sous forme de graphe pour trouver les chemins vers Domain Admins.</p>
+<h3>AdminSDHolder et SDProp</h3>
+<p>L'objet <code>CN=AdminSDHolder,CN=System,DC=…</code> sert de <strong>modèle de DACL</strong> pour les comptes/groupes protégés. Toutes les <strong>60 minutes</strong>, le processus <strong>SDProp</strong> remplace la DACL des objets protégés par celle d'AdminSDHolder et positionne <code>adminCount=1</code>. Une ACE ajoutée à AdminSDHolder se propage donc à tous les comptes privilégiés : technique de <strong>persistance</strong> à surveiller. Groupes protégés : Account Operators, Administrator, Administrators, Backup Operators, Domain Admins, Domain Controllers, Enterprise Admins, Print Operators, Replicator, Schema Admins, Server Operators, Key Admins, RODC…</p>
+</section>
+
+<section id="c14">
+<h2><span class="n">14</span>Privilèges</h2>
+<p>Un privilège permet une action <strong>en contournant les ACL</strong>.</p>
+<div class="tbl"><table>
+<tr><th>Privilège</th><th>Effet / risque</th><th>Détenteurs par défaut</th></tr>
+<tr><td>SeEnableDelegationPrivilege</td><td>Modifier les options de délégation Kerberos (UAC, <code>msDS-AllowedToDelegateTo</code>) ; local au DC</td><td>Administrators</td></tr>
+<tr><td>SeBackupPrivilege</td><td>Lire n'importe quel fichier (via l'API de sauvegarde) → NTDS.dit, ruches</td><td>Backup Operators, Server Operators, Administrators</td></tr>
+<tr><td>SeRestorePrivilege</td><td>Écrire n'importe quel fichier / clé de registre</td><td>idem</td></tr>
+<tr><td>SeTakeOwnershipPrivilege</td><td>Devenir propriétaire d'un objet → WriteDacl</td><td>Administrators</td></tr>
+<tr><td><strong>SeDebugPrivilege</strong></td><td>Lire/écrire la mémoire de tout processus (LSASS)</td><td>Administrators</td></tr>
+<tr><td>SeImpersonatePrivilege</td><td>Usurper les jetons d'autres utilisateurs (élévation locale)</td><td>Comptes de service (Network Service, IIS…)</td></tr>
+</table></div>
+</section>
+
+<section id="c15">
+<h2><span class="n">15</span>Stratégies de groupe (GPO)</h2>
+<p>Une <strong>GPO</strong> applique des règles aux ordinateurs et/ou utilisateurs : désactiver NTLM, complexité des mots de passe, tâches, utilisateurs locaux, fond d'écran…</p>
+<h3>Portée et ordre d'application : <strong>L-S-D-OU</strong></h3>
+<ol><li><strong>Local</strong></li><li><strong>Site</strong> (déconseillé)</li><li><strong>Domaine</strong></li><li><strong>OU</strong> (de la plus haute à la plus imbriquée)</li></ol>
+<p>La dernière appliquée l'emporte : <strong>l'OU a la priorité la plus forte</strong>, le local la plus faible. Une GPO <strong>Appliquée (Enforced / No Override)</strong> ne peut pas être contredite par les niveaux inférieurs. Le <strong>filtrage WMI</strong> et le filtrage de sécurité restreignent la cible. Une GPO ne se lie <strong>pas</strong> à un groupe.</p>
+<p>Rafraîchissement : <strong>90 minutes</strong> (+ décalage aléatoire jusqu'à 30 min) pour les postes, <strong>5 minutes</strong> pour les DC ; immédiat avec <code>gpupdate /force</code>. Vérifier : <code>gpresult /r</code>.</p>
+<h3>Deux composants identifiés par un GUID</h3>
+<ul>
+<li><strong>Group Policy Template (GPT)</strong> : dossier dans <strong>SYSVOL</strong> : <code>\\&lt;domaine&gt;\SYSVOL\&lt;domaine&gt;\Policies\{GUID}</code>.</li>
+<li><strong>Group Policy Container (GPC)</strong> : objet dans <code>CN=Policies,CN=System,DC=…</code> avec le chemin <code>gPCFileSysPath</code>.</li>
+<li>Domaine, OU et sites pointent vers leurs GPO par l'attribut <strong><code>gPLink</code></strong>.</li>
+</ul>
+<p>GUID bien connus : Default Domain Policy <code>{31B2F340-016D-11D2-945F-00C04FB984F9}</code>, Default Domain Controllers Policy <code>{6AC1786C-016F-11D2-945F-00C04fB984F9}</code>.</p>
+<div class="note trap"><b class="lbl">GPP</b>Les <strong>Group Policy Preferences</strong> (2008) pouvaient contenir un attribut <code>cpassword</code> chiffré avec une clé AES publiée par Microsoft : tout utilisateur lisant SYSVOL récupère le mot de passe. Correctif MS14-025 ; il faut supprimer les anciens fichiers.</div>
+</section>
+
+<section id="c16">
+<h2><span class="n">16</span>Protocoles de communication</h2>
+<h3>SMB (445/TCP, historiquement NetBIOS 139)</h3>
+<p>Partage de fichiers et transport RPC via <strong>named pipes</strong>. Lister : <code>net view \\machine</code>, <code>Get-SmbShare</code> ; accès par chemin UNC (<code>\\dc01.contoso.local\SYSVOL</code>) ou <code>net use</code>.</p>
+<ul>
+<li>Partages par défaut : <strong>C$</strong>, <strong>ADMIN$</strong> (nécessitent les droits admin ; ADMIN$ est utilisé par PsExec), <strong>IPC$</strong> (pas un dossier : sert aux named pipes).</li>
+<li>Sur les DC : <strong>SYSVOL</strong> (templates de GPO, scripts) et <strong>NETLOGON</strong> (scripts d'ouverture de session ; alias de <code>SYSVOL\&lt;domaine&gt;\scripts</code>), lisibles par tous les utilisateurs du domaine.</li>
+<li>Un nom de partage terminé par <code>$</code> est <strong>caché</strong> (pas listé) mais pas protégé pour autant.</li>
+</ul>
+<h3>HTTP</h3>
+<p>Transport de WinRM, RPC over HTTP, ADWS ; supporte NTLM et Kerberos, <strong>sans signature</strong> → sensible au relais NTLM.</p>
+<h3>RPC (MSRPC)</h3>
+<p>Transports : TCP (<strong>135</strong> Endpoint Mapper + ports dynamiques 49152-65535), SMB (named pipes), HTTP (593). Interfaces identifiées par un UUID.</p>
+<div class="tbl"><table>
+<tr><th>Interface</th><th>Rôle</th></tr>
+<tr><td>SAMR</td><td>Utilisateurs et groupes (SAM distant)</td></tr>
+<tr><td>SCMR (<code>\pipe\svcctl</code>)</td><td>Gestion des services (utilisé par PsExec)</td></tr>
+<tr><td>SRVS</td><td>Sessions, partages, connexions</td></tr>
+<tr><td>TSCH</td><td>Tâches planifiées distantes</td></tr>
+<tr><td>WKST</td><td>Infos poste, sessions utilisateurs</td></tr>
+<tr><td>RRP</td><td>Registre distant (service Remote Registry)</td></tr>
+<tr><td>RPRN</td><td>Spouleur d'impression (« printer bug » de coercition d'authentification)</td></tr>
+<tr><td>LSAD / LSAT</td><td>Politique LSA / traduction SID ↔ noms</td></tr>
+<tr><td>NRPC</td><td>Netlogon (Zerologon)</td></tr>
+<tr><td>BKRP</td><td>Clés de sauvegarde DPAPI du domaine</td></tr>
+<tr><td>DRSR</td><td>Réplication (DCSync), sur TCP</td></tr>
+<tr><td>DCOM / WMI</td><td>Objets COM distants, gestion WMI (<code>Get-WmiObject</code>, <code>wmic</code>)</td></tr>
+</table></div>
+<h3>WinRM / PowerShell Remoting</h3>
+<p>WinRM = implémentation de WS-Management (SOAP sur HTTP), ports <strong>5985</strong> (HTTP, messages chiffrés au-dessus) / <strong>5986</strong> (HTTPS). PS Remoting est <strong>activé par défaut sur Windows Server depuis 2012 R2</strong> (pas sur les clients). Hors domaine, il faut renseigner <strong>TrustedHosts</strong> <em>côté client</em>. <strong>JEA</strong> (Just Enough Administration) limite les commandes autorisées.</p>
+<h3>SSH (22)</h3>
+<p>Disponible sur Windows depuis 2018 (OpenSSH, utilisé dans le TP pour l'accès CLI distant). Tunnels : <code>-L</code> (local), <code>-R</code> (distant), <code>-D</code> (proxy SOCKS dynamique).</p>
+<h3>RDP (3389 TCP/UDP)</h3>
+<p>Accès réservé aux membres de <em>Administrators</em> ou <em>Remote Desktop Users</em>. Les identifiants sont envoyés à la cible via CredSSP → <strong>mis en cache dans LSASS</strong>.</p>
+</section>
+
+<section id="c17">
+<h2><span class="n">17</span>Reconnaissance et comment la limiter (Microsoft 2.2)</h2>
+<h3>LDAP</h3>
+<ul>
+<li>Protocole standard, besoin d'atteindre un DC (389/636, 3268/3269). Les <strong>Authenticated Users lisent presque tout</strong>, sauf secrets et attributs confidentiels.</li>
+<li>Requêtes typiques : membres des groupes privilégiés, objets protégés, dates de changement de mot de passe, options UAC, OU et GPO liées.</li>
+<li>Outils intégrés : <code>dsa.msc</code> (ADUC), <code>dsac.exe</code> (Centre d'administration, FGPP, Authentication Policies), <code>gpmc.msc</code>, <code>dssite.msc</code>, Windows Admin Center, <code>dsquery</code>/<code>dsget</code>, <code>repadmin</code>, module PowerShell AD, <code>[ADSI]</code>.</li>
+<li>LDAP <strong>anonyme</strong> : accepté par Windows 2000, désactivé par défaut <strong>depuis 2003</strong>. Le mode <em>List Object Access</em> restreint la lecture mais casse beaucoup d'applications (déconseillé).</li>
+<li>Détection : Defender for Identity ; journalisation des recherches LDAP (clé <code>15 Field Engineering</code> = 5, seuils) → événement <strong>1644</strong>, très verbeux.</li>
+</ul>
+<h3>SAM-R</h3>
+<ul>
+<li>Permet d'énumérer comptes et groupes d'une machine ou d'un DC (<code>net user /domain</code>, <code>net group /domain</code>).</li>
+<li>Sur les membres du domaine : limité aux <strong>administrateurs locaux depuis Windows 10 / Server 2016</strong> (auparavant tout utilisateur authentifié) ; paramètre <em>Network access: Restrict clients allowed to make remote calls to SAM</em> (rétroporté jusqu'à 7/2008 R2).</li>
+<li>SAM-R anonyme sur les membres : désactivé par défaut (<em>Do not allow anonymous enumeration of SAM accounts (and shares)</em>), sans effet sur les DC.</li>
+<li>Sur les DC : l'anonyme dépend du groupe <strong>Pre-Windows 2000 Compatible Access</strong> → en <strong>retirer Anonymous Logon</strong>. Restreindre les Authenticated Users sur les DC casserait des applications.</li>
+<li>La base SAM d'un DC sert au mode <strong>DSRM</strong> ; utilisable à tout moment si <code>DsrmAdminLogonBehavior = 2</code>.</li>
+</ul>
+<h3>DNS</h3>
+<ul>
+<li>Pas d'authentification (UDP/TCP 53) ; force brute de noms, enregistrements <strong>SRV</strong> pour localiser les DC (<code>nltest /dclist:</code>).</li>
+<li><strong>Transferts de zone</strong> (AXFR complet, IXFR incrémental) : inutiles pour une zone <strong>intégrée à AD</strong> (réplication multi-maître via l'annuaire, mises à jour dynamiques authentifiées) → <strong>désactiver ou restreindre</strong> à des serveurs précis. Un transfert génère un événement sur le serveur DNS.</li>
+<li>Zone intégrée = données DNS lisibles aussi par LDAP (peut échapper à la détection DNS).</li>
+</ul>
+<h3>Énumération des sessions SMB</h3>
+<ul>
+<li>Révèle <strong>d'où</strong> les utilisateurs sont connectés (cibles pour le mouvement latéral). Les DC sont toujours serveurs SMB (SYSVOL), tout le monde s'y connecte.</li>
+<li>Permission dans <code>HKLM\SYSTEM\CurrentControlSet\Services\LanmanServer\DefaultSecurity\SrvsvcSessionInfo</code> ; module <strong>Net-Cease</strong> (<code>Set-NetSessionEnumPermission</code>) pour la retirer aux Authenticated Users.</li>
+<li>Restreindre aux admins locaux (serveurs) / admins du domaine (DC). Événements 5140/5145 sur IPC$ si l'audit des partages est activé.</li>
+</ul>
+</section>
+
+<section id="c18">
+<h2><span class="n">18</span>Mouvement latéral et défenses (Microsoft 2.4)</h2>
+<p>Principe : à partir d'une machine compromise, réutiliser les identifiants trouvés pour atteindre d'autres machines, jusqu'aux comptes à privilèges. Deux conditions : <strong>des identifiants disponibles</strong> et <strong>des machines joignables</strong>. On agit sur les deux.</p>
+<div class="grid2">
+<div class="card"><h4>Ne pas exposer d'identifiants</h4><ul>
+<li>Ne pas se connecter avec un compte privilégié sur un système moins sûr (modèle en tiers)</li>
+<li>RDP en <strong>Restricted Admin</strong> (<code>mstsc /restrictedadmin</code>, cible : <code>DisableRestrictedAdmin = 0</code>) ou <strong>Remote Credential Guard</strong> (<code>mstsc /remoteguard</code>)</li>
+<li><strong>Protected Users</strong>, Credential Guard, WDigest à 0</li>
+<li>User Right Assignments (refuser l'ouverture de session aux comptes sensibles)</li></ul></div>
+<div class="card"><h4>Limiter la portée</h4><ul>
+<li><strong>LAPS</strong> : mot de passe admin local unique, aléatoire, changé tous les <strong>30 jours</strong>, stocké dans <code>ms-Mcs-AdmPwd</code> (confidentiel, lisible par défaut par les Domain Admins seulement)</li>
+<li>Refuser l'usage réseau des comptes locaux : SID <code>S-1-5-113</code>/<code>S-1-5-114</code></li>
+<li>Pare-feu Windows : bloquer SMB/RPC entre postes (P2P)</li>
+<li><strong>Authentication Policies &amp; Silos</strong> (DFL 2012 R2, blindage Kerberos)</li></ul></div>
+</div>
+<h3>WDigest</h3>
+<p>SSP ancien qui garde le mot de passe en clair. Désactivé par défaut sur 8.1 / 2012 R2 et plus ; sur 7 / 2008 R2 : KB2871997 + <code>UseLogonCredential = 0</code>. Le <strong>forcer à 0 par GPO</strong> car un attaquant peut le réactiver. Prérequis de l'abus : WDigest actif, victime connectée, SeDebugPrivilege ou dump de LSASS.</p>
+<h3>Pass-the-Hash / Pass-the-Ticket</h3>
+<p>Le hash NT (PtH) ou le TGT (PtT) est extrait de LSASS (prérequis : SeDebugPrivilege ou dump, victime connectée) puis réinjecté dans une autre session. <strong>Aucun échec d'authentification</strong> n'est généré. Défenses : bonnes pratiques d'administration, Restricted Admin / Remote Credential Guard, Protected Users, blocage de NTLM là où il n'est pas utile.</p>
+<h3>Relais NTLM</h3>
+<p>Prérequis : forcer la victime à se connecter à un serveur contrôlé (usurpation de résolution de noms, ARP, hameçonnage, PetitPotam…) et pouvoir joindre victime et cible. Défenses : signature SMB et LDAP, channel binding LDAPS, HTTPS + EPA, désactiver NTLM sur les services web, NTLMv1 interdit, Protected Users.</p>
+<h3>Vol de session RDP</h3>
+<p>Un administrateur local peut rediriger la session RDP/console d'un autre utilisateur vers la sienne (en exécutant <code>tscon</code> en tant que SYSTEM, typiquement via un service créé). Laisse des traces (création de service, <code>tscon.exe</code> en SYSTEM) détectées par les EDR. Défense : ne pas laisser de sessions ouvertes inactives, ne pas se connecter en RDP sur des serveurs moins bien protégés, Restricted Admin (empêche l'escalade).</p>
+<h3>Azure AD : PRT</h3>
+<p>Le <strong>Primary Refresh Token</strong> est l'artefact SSO d'Azure AD, protégé par le <strong>TPM</strong>. Prérequis de l'abus : admin local, machine (hybride) jointe à Azure AD, victime connectée. Défenses : TPM, Identity Protection, accès conditionnel et évaluation continue.</p>
+<h3>Virtualisation, sauvegardes, RODC, spouleur</h3>
+<ul>
+<li>Les admins de l'hyperviseur/stockage sont des « <strong>Domain Admins cachés</strong> » : ils peuvent copier la VM du DC, son disque, lire sa mémoire.</li>
+<li>Sauvegardes (bare metal, état système, VM) à protéger : stockage, chiffrement, contrôle d'accès.</li>
+<li><strong>RODC</strong> : DC en lecture seule pour sites peu sûrs ; ne stocke pas les secrets sauf ceux autorisés par la <strong>Password Replication Policy</strong> ; possède son propre <code>krbtgt_XXXXX</code> (isolation cryptographique) ; on peut déléguer son admin local.</li>
+<li><strong>Désactiver le service Spouleur d'impression sur les DC</strong> (PrintNightmare, coercition).</li>
+<li>Tout agent installé sur un DC donne le contrôle à sa plateforme de gestion.</li>
+</ul>
+<h3>Délégation Kerberos</h3>
+<ul>
+<li><strong>Non contrainte</strong> (UAC 524288) : le service peut usurper l'utilisateur vers n'importe quel service. À éviter, y compris à travers les trusts.</li>
+<li><strong>Contrainte</strong> (<code>msDS-AllowedToDelegateTo</code>) : seulement vers les services configurés.</li>
+<li><strong>Contrainte avec transition de protocole</strong> (UAC 16777216) : pour n'importe quel utilisateur, sans que celui-ci ait à se connecter.</li>
+<li>Défenses : supprimer les délégations inutiles, préférer la contrainte, cocher « <strong>Le compte est sensible et ne peut pas être délégué</strong> » sur les comptes sensibles, Protected Users, DC à jour.</li>
+</ul>
+</section>
+<section id="c19">
+<h2><span class="n">19</span>TP1 : AD sur Windows Server Core en PowerShell</h2>
+<p>Contexte : Windows Server 2019 <strong>Core</strong> (16 Go, 128 Go SSD, 4 cœurs), serveur <code>SRV-ADxGy</code>, domaine <code>&lt;nom&gt;.rt.test</code>, 12 apprenants (6 RT1A, 6 RT2A) répartis en OU <em>Initiaux</em> / <em>Formations continues</em>, des enseignants, un service de fichiers avec espaces enseignant, apprenant et privatifs, droits NTFS en <strong>AGDLP</strong>. Seule doc autorisée au TP noté : learn.microsoft.com. Au TP noté, accès <strong>CLI uniquement</strong>.</p>
+<h3>1. Configuration, OpenSSH, rôles</h3>
+<pre><code>powershell                                   # depuis cmd.exe ; sconfig = menu texte de Server Core
+Get-NetAdapter
+New-NetIPAddress -InterfaceIndex &lt;i&gt; -IPAddress 192.168.1.10 -PrefixLength 24 -DefaultGateway 192.168.1.1
+Set-DnsClientServerAddress -InterfaceIndex &lt;i&gt; -ServerAddresses 127.0.0.1
+Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0
+Start-Service sshd ; Set-Service -Name sshd -StartupType Automatic
+Install-WindowsFeature -Name AD-Domain-Services, DNS, FS-FileServer, RSAT-AD-Tools -IncludeManagementTools
+Rename-Computer -NewName "SRV-ADxGy" -Restart</code></pre>
+<p>RSAT-AD-Tools permet l'administration à distance (GUI et CLI). OpenSSH serveur + un utilisateur + une paire de clés = accès CLI distant.</p>
+<h3>2. Promotion en DC (nouvelle forêt)</h3>
+<pre><code>Install-ADDSForest -DomainName "hippo.rt.test" -InstallDns:$true -Force   # demande le mot de passe DSRM, redémarre</code></pre>
+<p>Le mot de passe <strong>DSRM</strong> (Directory Services Restore Mode) est celui du compte de la base SAM locale du DC, utilisé en mode restauration.</p>
+<h3>3. OU et groupes (AGDLP)</h3>
+<pre><code>New-ADOrganizationalUnit -Name "Apprenants" -Path "DC=hippo,DC=rt,DC=test"
+New-ADOrganizationalUnit -Name "Initiaux" -Path "OU=Apprenants,DC=hippo,DC=rt,DC=test"
+New-ADGroup -Name "GG_RT1A" -GroupScope Global -Path "OU=Apprenants,DC=hippo,DC=rt,DC=test"
+New-ADGroup -Name "DL_Espace_Apprenants_RW" -GroupScope DomainLocal -Path "OU=Apprenants,DC=hippo,DC=rt,DC=test"
+Add-ADGroupMember -Identity "GG_Apprenants" -Members "GG_RT1A","GG_RT2A"
+Add-ADGroupMember -Identity "DL_Espace_Apprenants_RW" -Members "GG_Apprenants","GG_Enseignants"</code></pre>
+<p><code>-GroupScope</code> : <code>DomainLocal</code>, <code>Global</code> ou <code>Universal</code> ; <code>-GroupCategory</code> : <code>Security</code> (par défaut) ou <code>Distribution</code>.</p>
+<h3>4. Utilisateurs depuis le CSV</h3>
+<p>Le fichier <code>Utilisateurs.csv</code> utilise le <strong>point-virgule</strong> : colonnes <code>Prenom;Nom;Fonction;Classe;Formation</code>.</p>
+<pre><code>$Users = Import-Csv -Path $CsvPath -Delimiter ";"
+$Password = ConvertTo-SecureString "RtCaen2026!" -AsPlainText -Force
+foreach ($User in $Users) {
+  $Login = "$($User.Prenom.ToLower()).$($User.Nom.ToLower())"
+  # OU choisie selon Fonction / Formation, groupe global GG_&lt;Classe&gt; ou GG_Enseignants
+  New-ADUser -Name "$Prenom $Nom" -GivenName $Prenom -Surname $Nom -SamAccountName $Login `
+     -UserPrincipalName "$Login@hippo.rt.test" -Path $OU -AccountPassword $Password `
+     -Enabled $true -ChangePasswordAtLogon $false
+  Add-ADGroupMember -Identity $GroupeGlobal -Members $Login
+}</code></pre>
+<div class="note trap"><b class="lbl">Pièges</b><code>-AccountPassword</code> attend une <strong>SecureString</strong> ; sans mot de passe, le compte reste <strong>désactivé</strong>. Sans <code>-Delimiter ";"</code>, Import-Csv lit une seule colonne. Côté sécurité, un mot de passe commun en clair dans le script et <code>ChangePasswordAtLogon $false</code> sont des faiblesses à signaler.</div>
+<h3>5. Dossiers, NTFS, partages</h3>
+<pre><code>New-Item -Path "C:\Partages\Apprenants" -ItemType Directory -Force
+$Acl = Get-Acl -Path $Path
+$Acl.SetAccessRuleProtection($true, $false)          # coupe l'héritage sans recopier les ACE
+$Rule = New-Object System.Security.AccessControl.FileSystemAccessRule($Identity, "Modify", "ContainerInherit,ObjectInherit", "None", "Allow")
+$Acl.AddAccessRule($Rule) ; Set-Acl -Path $Path -AclObject $Acl
+New-SmbShare -Name "Apprenants" -Path "C:\Partages\Apprenants" -FullAccess "Tout le monde"
+New-SmbShare -Name "Privatifs$" -Path "C:\Partages\Privatifs" -FullAccess "Tout le monde"</code></pre>
+<p>Droits effectifs = le plus restrictif entre <strong>partage</strong> et <strong>NTFS</strong> : partage en Contrôle total pour tous, filtrage fin en NTFS via les groupes DL. <code>ContainerInherit,ObjectInherit</code> = s'applique au dossier, sous-dossiers et fichiers. Équivalent CLI : <code>icacls</code>. Le <code>$</code> de <code>Privatifs$</code> masque le partage.</p>
+<h3>6. Vérifications</h3>
+<pre><code>$LDAPSEARCH = New-Object System.DirectoryServices.DirectorySearcher
+$LDAPSEARCH.FindAll() | Select-Object Path
+Get-ADUser -Filter * -SearchBase "DC=hippo,DC=rt,DC=test" | Select Name,SamAccountName,DistinguishedName
+Get-SmbShare</code></pre>
+<h3>7. Approbation bidirectionnelle (binôme)</h3>
+<pre><code>Add-DnsServerConditionalForwarderZone -Name "&lt;Domaine_Partenaire&gt;" -MasterServers "&lt;IP_Partenaire&gt;"   # sur les 2 DC
+netdom trust hippo.rt.test /domain:&lt;Domaine_Partenaire&gt; /add /twoway /passwordt:&lt;secret&gt;
+Get-ADTrust -Filter *
+Add-ADGroupMember -Identity "DL_Espace_Enseignants_RW" -Members (Get-ADUser -Identity "&lt;temoin&gt;" -Server "&lt;Domaine_Partenaire&gt;")
+net use Z: \\SRV-ADxGy\Enseignants /user:&lt;Domaine_Partenaire&gt;\&lt;temoin&gt;
+netdom trust hippo.rt.test /domain:&lt;Domaine_Partenaire&gt; /remove</code></pre>
+<p>Prérequis : <strong>IP fixes</strong>, connectivité DNS/Kerberos/SMB, <strong>résolution DNS croisée</strong> (redirecteurs conditionnels). L'utilisateur témoin étranger entre dans un groupe <strong>Domain Local</strong> (seule portée qui accepte des membres d'un domaine approuvé). Après suppression d'un sens du trust, l'accès doit échouer.</p>
+<p>Autres commandes utiles : <code>Get-LocalUser</code>, <code>Get-LocalGroupMember Administrators</code>, <code>Get-ADDomain</code>, <code>Get-ADForest</code>, <code>Get-ADGroupMember</code>, <code>Get-ADComputer</code>, <code>Set-ADAccountPassword</code>, <code>Enable-ADAccount</code>, <code>Move-ADObject</code>.</p>
+</section>
+
+<section id="c20">
+<h2><span class="n">20</span>Audit : commandes natives, BloodHound, PingCastle, ADRecon</h2>
+<h3>Ce qu'un simple utilisateur du domaine voit (objectif 1)</h3>
+<p>Le principe à retenir : <strong>tout utilisateur authentifié peut lire l'essentiel de l'annuaire</strong>. Commandes natives typiques :</p>
+<div class="tbl"><table>
+<tr><th>Commande</th><th>Information</th></tr>
+<tr><td><code>whoami /all</code></td><td>SID, groupes, privilèges de la session</td></tr>
+<tr><td><code>echo %USERDNSDOMAIN%</code>, <code>%LOGONSERVER%</code>, <code>set</code></td><td>Domaine, DC d'authentification</td></tr>
+<tr><td><code>net user /domain</code>, <code>net user &lt;x&gt; /domain</code></td><td>Comptes, détails d'un compte (SAMR)</td></tr>
+<tr><td><code>net group "Domain Admins" /domain</code></td><td>Membres des groupes privilégiés</td></tr>
+<tr><td><code>net accounts /domain</code></td><td>Politique de mots de passe et de verrouillage</td></tr>
+<tr><td><code>nltest /dclist:</code>, <code>nltest /domain_trusts</code></td><td>DC, approbations</td></tr>
+<tr><td><code>net localgroup Administrators</code></td><td>Administrateurs locaux du poste</td></tr>
+<tr><td><code>gpresult /r</code></td><td>GPO appliquées</td></tr>
+<tr><td><code>net view</code>, <code>net share</code>, <code>systeminfo</code>, <code>ipconfig /all</code>, <code>query user</code>, <code>klist</code>, <code>cmdkey /list</code></td><td>Partages, OS et correctifs, réseau, sessions, tickets, identifiants enregistrés</td></tr>
+<tr><td><code>([adsisearcher]"(objectClass=user)").FindAll()</code></td><td>Requête LDAP sans RSAT</td></tr>
+</table></div>
+<h3>Outils du sujet</h3>
+<div class="grid2">
+<div class="card"><h4>BloodHound</h4><p>Collecte (collecteur <strong>SharpHound</strong>) des sessions, appartenances, ACL, délégations, puis <strong>graphe</strong> (base Neo4j, requêtes Cypher) des <strong>chemins d'attaque</strong> vers Domain Admins. Repose sur la théorie des graphes : nœuds = objets, arêtes = relations exploitables (MemberOf, AdminTo, HasSession, GenericAll, WriteDacl…). Utilisé par les défenseurs pour casser ces chemins.</p></div>
+<div class="card"><h4>PingCastle</h4><p>Audit « healthcheck » qui produit un <strong>rapport HTML</strong> et un <strong>score de risque 0 à 100 (plus bas = mieux)</strong>, le score global étant le maximum de 4 catégories : <strong>Stale Objects</strong>, <strong>Privileged Accounts</strong>, <strong>Trusts</strong>, <strong>Anomalies</strong>. Chaque règle déclenchée explique le risque et la correction, avec un niveau de maturité (1 à 5).</p></div>
+<div class="card"><h4>ADRecon</h4><p>Script <strong>PowerShell</strong> qui extrait (LDAP/ADWS) forêt, domaine, trusts, sites, OU, utilisateurs, groupes, ordinateurs, GPO, politique de mots de passe, LAPS, SPN… dans un rapport <strong>Excel</strong> (ou CSV). Fonctionne avec un compte standard.</p></div>
+<div class="card"><h4>Security Compliance Toolkit</h4><p>Outils Microsoft pour comparer une configuration aux <strong>baselines de sécurité</strong> : <strong>Policy Analyzer</strong> (comparaison de GPO), <strong>LGPO</strong> (appliquer une stratégie locale), baselines par version de Windows (objectif 5).</p></div>
+</div>
+<p>Objectif 6 du TP : relancer les outils <strong>après mise à jour</strong> du Windows Server 2019 et comparer les rapports (vulnérabilités corrigées, score PingCastle).</p>
+</section>
+
+<section id="c21">
+<h2><span class="n">21</span>Scénario du TP noté et recommandations priorisées</h2>
+<p>Maquette : DC <strong>non mis à jour</strong> avec approbation bidirectionnelle vers un autre DC ; postes joints au domaine ; un compte du domaine ; un <strong>utilisateur local simple</strong> sur Windows 10/11 ; un <strong>administrateur système connecté en RDP puis localement</strong> sur un poste.</p>
+<h3>Risques à identifier</h3>
+<ul>
+<li>Un utilisateur standard énumère comptes, groupes privilégiés, DC, trusts, GPO, politique de mots de passe.</li>
+<li>Les identifiants de l'admin restent en <strong>mémoire LSASS</strong> (RDP + interactif) et en <strong>cache DCC2</strong> : un attaquant qui devient admin local du poste peut les récupérer.</li>
+<li>DC non patché : vulnérabilités connues (Zerologon, PrintNightmare/spouleur…).</li>
+<li>Trust bidirectionnel : la compromission d'un domaine expose l'autre.</li>
+</ul>
+<h3>Recommandations (par priorité)</h3>
+<ol>
+<li><strong>Mettre à jour</strong> les DC et postes (et désactiver le <strong>Spouleur</strong> sur les DC).</li>
+<li><strong>Modèle d'administration en tiers</strong> : un compte admin du domaine ne se connecte jamais sur un poste ; comptes séparés ; RDP en <strong>Restricted Admin / Remote Credential Guard</strong>.</li>
+<li>Comptes privilégiés dans <strong>Protected Users</strong>, marqués « sensibles, non délégables » ; nettoyer Domain Admins et groupes opérateurs.</li>
+<li><strong>Credential Guard</strong>, <strong>LSASS en PPL</strong>, WDigest à 0 par GPO, limiter le nombre de connexions mises en cache.</li>
+<li><strong>LAPS</strong> sur tous les postes et serveurs ; refuser l'accès réseau aux comptes locaux (S-1-5-113/114).</li>
+<li><strong>NTLM</strong> : LmCompatibilityLevel 5, NTLMv1 interdit, signature SMB partout, signature LDAP et channel binding sur les DC.</li>
+<li>Réduire la reconnaissance : SAM-R restreint, Anonymous Logon retiré de Pre-Windows 2000 Compatible Access, transferts de zone désactivés, Net-Cease sur les DC.</li>
+<li>Pare-feu : bloquer SMB/RPC entre postes ; restreindre WinRM/RDP aux postes d'administration.</li>
+<li>Délégations : supprimer la non contrainte ; revoir les ACL dangereuses (BloodHound) et AdminSDHolder.</li>
+<li>Appliquer les <strong>baselines</strong> du Security Compliance Toolkit, supprimer les GPP <code>cpassword</code>, comptes de service en <strong>gMSA</strong>.</li>
+<li><strong>Journaliser et surveiller</strong> : Defender for Identity / SIEM (Splunk), événements 4624 (types de logon), 4625, 4672, 4768/4769, 1644, 5140/5145.</li>
+</ol>
+<a class="toTop" href="#c1">↑ Haut du cours</a>
+</section>
+</article>
+</div>
+</main>
+
+<main id="view-qcm" class="wrap" role="tabpanel" aria-labelledby="tab-qcm" hidden>
+<div class="quiz">
+  <div id="setup">
+    <h1>QCM AD DS</h1>
+    <p class="sub"><span id="total"></span> questions à réponse unique, avec correction expliquée. Les réponses sont mélangées à chaque partie.</p>
+    <div class="panel">
+      <div class="lbl2">Chapitres <button type="button" id="all">tout</button><button type="button" id="none">aucun</button></div>
+      <div class="chips" id="chaps"></div>
+      <div class="lbl2">Nombre de questions</div>
+      <select id="count" aria-label="Nombre de questions">
+        <option value="20">20 questions</option>
+        <option value="40" selected>40 questions</option>
+        <option value="80">80 questions</option>
+        <option value="0">Toutes les questions sélectionnées</option>
+      </select>
+      <div class="row">
+        <button class="btn" id="start" type="button">Commencer</button>
+        <button class="btn ghost" id="redo" type="button" hidden>Revoir mes erreurs (<span id="nerr">0</span>)</button>
+      </div>
+      <div class="stats" id="best"></div>
+    </div>
+  </div>
+
+  <div id="play" hidden>
+    <div class="qmeta"><span id="qnum"></span><span id="qchap"></span><span id="qscore"></span></div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="opts" id="opts"></div>
+    <div id="expl" hidden></div>
+    <div class="row">
+      <button class="btn" id="next" type="button" hidden>Question suivante</button>
+      <button class="btn ghost" id="quit" type="button">Arrêter et voir le score</button>
+    </div>
+    <p class="kbdhint">Clavier : touches A à D pour répondre, Entrée pour continuer.</p>
+  </div>
+
+  <div id="end" hidden>
+    <h1>Résultat</h1>
+    <div class="panel">
+      <div class="score" id="fscore"></div>
+      <div id="fmsg" class="sub"></div>
+      <div class="lbl2">Par chapitre</div>
+      <div class="bychap" id="bychap"></div>
+      <div class="row">
+        <button class="btn" id="again" type="button">Nouvelle partie</button>
+        <button class="btn ghost" id="redo2" type="button">Rejouer mes erreurs</button>
+      </div>
+    </div>
+    <div class="lbl2">Questions manquées</div>
+    <div class="review" id="review"></div>
+  </div>
+</div>
+</main>
+
+<script>
+// Format : [chapitre, question, [bonne réponse, leurres...], explication]  — les options sont mélangées à l'affichage
+const Q = [
+// ---------- Bases ----------
+["Bases","Quelle structure logique constitue la véritable frontière de sécurité dans Active Directory ?",["La forêt","Le domaine","L'unité d'organisation","Le site"],"Les domaines d'une même forêt sont reliés par des trusts bidirectionnels transitifs : seule la forêt isole."],
+["Bases","Comment s'appellent les serveurs qui hébergent la base AD d'un domaine ?",["Les contrôleurs de domaine","Les catalogues de schéma","Les serveurs membres","Les serveurs WINS"],"Les DC exécutent AD DS et détiennent ntds.dit."],
+["Bases","Quel est le chemin de la base Active Directory sur un DC ?",["C:\\Windows\\NTDS\\ntds.dit","C:\\Windows\\System32\\config\\SAM","C:\\Windows\\SYSVOL\\ad.db","C:\\Windows\\NTDS\\sam.dit"],"La base du domaine est le fichier ntds.dit."],
+["Bases","Le nom d'une forêt correspond…",["au nom DNS du domaine racine","au nom NetBIOS du premier DC","au nom du site par défaut","au SID du domaine racine"],"La forêt prend le nom de son domaine racine."],
+["Bases","Quelles sont les trois façons d'identifier un domaine ?",["Nom DNS, nom NetBIOS, SID","Nom DNS, GUID, adresse IP","Nom NetBIOS, UPN, RID","FQDN, DN, objectGUID"],"Ex. contoso.local, CONTOSO, S-1-5-21-…"],
+["Bases","Dans « CONTOSO\\Administrator », que représente CONTOSO ?",["Le nom NetBIOS du domaine","Le nom DNS du domaine","Le nom du DC","Le nom de l'OU"],"Format NetBIOS\\utilisateur (down-level logon name)."],
+["Bases","Que garantit un niveau fonctionnel de domaine Windows2012 ?",["Tous les DC sont au moins Windows Server 2012","Tous les postes sont au moins Windows 8","Le schéma ne peut plus être étendu","NTLM est désactivé"],"Le niveau fonctionnel est nommé d'après la version minimale des DC."],
+["Bases","Quel niveau fonctionnel minimal faut-il pour les protections côté DC de Protected Users ?",["Windows Server 2012 R2","Windows Server 2008","Windows Server 2003","Windows Server 2016"],"Protected Users et les Authentication Policies demandent un DFL 2012 R2."],
+["Bases","Quelle cmdlet affiche SchemaMaster et DomainNamingMaster ?",["Get-ADForest","Get-ADDomain","Get-ADRootDSE","Get-ADDomainController -Discover"],"Ce sont des rôles FSMO à l'échelle de la forêt, visibles via Get-ADForest."],
+["Bases","Quelle commande donne le domaine DNS de l'utilisateur courant sans module AD ?",["$env:USERDNSDOMAIN","$env:COMPUTERNAME","Get-ADUser -Identity $env:USERNAME","hostname"],"La variable USERDNSDOMAIN contient le domaine DNS de l'utilisateur."],
+["Bases","Pourquoi crée-t-on parfois un sous-domaine pour un service très grandi ?",["Pour lui donner ses propres DC tout en gardant l'accès aux autres domaines de la forêt","Pour l'isoler totalement des autres domaines","Pour désactiver Kerberos dans ce service","Pour éviter la réplication du schéma"],"Chaque domaine a ses DC ; les trusts de forêt conservent l'accès."],
+
+// ---------- Trusts ----------
+["Trusts","Le domaine A approuve (trusts) le domaine B. Qui accède aux ressources de qui ?",["Les utilisateurs de B accèdent aux ressources de A","Les utilisateurs de A accèdent aux ressources de B","Les deux dans les deux sens","Personne sans trust de forêt"],"Le sens de l'accès est l'inverse du sens de l'approbation."],
+["Trusts","Un trust « sortant » (outbound) depuis mon domaine permet…",["aux utilisateurs de l'autre domaine d'accéder à mon domaine","à mes utilisateurs d'accéder à l'autre domaine","la réplication de mon schéma vers l'autre domaine","uniquement l'authentification NTLM"],"Outbound : mon domaine fait confiance à l'autre, donc ses utilisateurs entrent chez moi."],
+["Trusts","Quelle commande liste les approbations du domaine ?",["nltest /domain_trusts","nltest /dclist","net view /domain","netsh trust show"],"nltest /domain_trusts ; aussi Get-ADTrust -Filter *."],
+["Trusts","A→B et B→C sont des trusts transitifs. Que peuvent faire les utilisateurs de C ?",["Accéder à A en traversant les deux trusts","Rien, il faut un trust direct","Seulement accéder à B","Seulement s'authentifier en NTLM sur A"],"La transitivité permet le chaînage."],
+["Trusts","Comment sont reliés parents et enfants dans une forêt ?",["Par des trusts bidirectionnels transitifs","Par des trusts externes unidirectionnels","Par des trusts de raccourci","Ils ne sont pas reliés par défaut"],"Trusts parent-enfant créés automatiquement, bidirectionnels et transitifs."],
+["Trusts","Quel type de trust relie AD à un royaume Kerberos non-Windows ?",["Realm","External","Shortcut","Forest"],"Realm trust = vers un domaine non-Windows."],
+["Trusts","Quel type de trust relie un domaine à un domaine précis d'une forêt non approuvée ?",["External","Forest","Shortcut","Parent-Child"],"External trust, non transitif."],
+["Trusts","À quoi sert un trust « Shortcut » ?",["Éviter de traverser de nombreux trusts entre deux domaines d'une même forêt","Relier deux forêts","Relier AD et un domaine Linux","Remplacer un trust parent-enfant"],"Raccourci d'authentification intra-forêt."],
+["Trusts","Où est stockée la clé d'approbation (trust key) ?",["Dans un compte utilisateur nommé d'après le nom NetBIOS de l'autre domaine suivi de $","Dans le fichier SYSVOL du domaine","Dans le compte krbtgt","Dans la partition Schema"],"Ex. dans FOO, le compte BAR$ contient la clé du trust avec BAR."],
+["Trusts","Dans la sortie de nltest, que signifie « (Primary Domain) » ?",["C'est le domaine de la machine courante","C'est le domaine racine de la forêt","C'est un trust externe","C'est le domaine qui héberge le PDC émulateur de la forêt"],"Primary Domain = domaine courant."],
+["Trusts","Lors du TP, pourquoi configure-t-on un redirecteur DNS conditionnel avant de créer le trust ?",["Pour que chaque DC résolve les noms du domaine partenaire","Pour chiffrer le trafic Kerberos","Pour répliquer le schéma","Pour activer NTLMv2"],"Add-DnsServerConditionalForwarderZone : résolution croisée indispensable."],
+["Trusts","Quelle commande du TP crée l'approbation bidirectionnelle ?",["netdom trust … /add /twoway","New-ADTrust -Bidirectional","nltest /trust_add","Set-ADDomain -Trust TwoWay"],"netdom trust hippo.rt.test /domain:X /add /twoway /passwordt:…"],
+["Trusts","Pour donner à un utilisateur du domaine partenaire l'accès à un partage, on l'ajoute à un groupe de portée…",["Domain Local","Global","Universal uniquement","Aucune, on lui donne le droit NTFS directement obligatoirement"],"Seuls les groupes Domain Local acceptent des membres d'un domaine approuvé (AGDLP)."],
+
+// ---------- Utilisateurs ----------
+["Utilisateurs","De quoi est composé le SID d'un utilisateur du domaine ?",["Du SID du domaine suivi du RID","Du GUID suivi du RID","Du nom NetBIOS suivi d'un numéro","Du SID de l'OU suivi du RID"],"SID = SID domaine + RID (ex. 1103)."],
+["Utilisateurs","Quel attribut contient le nom d'ouverture de session « classique » ?",["sAMAccountName","distinguishedName","objectGUID","cn"],"sAMAccountName (ex. anakin)."],
+["Utilisateurs","Sous quelle forme le mot de passe d'un utilisateur est-il stocké dans NTDS ?",["Hash NT (et LM pour les vieux comptes) et clés Kerberos","En clair chiffré par la clé du DC","Uniquement en hash SHA-256 salé","Uniquement en clé AES"],"Pas de clair : dérivés NT/LM et clés Kerberos."],
+["Utilisateurs","Comment est calculé le hash NT ?",["MD4 du mot de passe encodé en UTF-16LE","SHA-1 du mot de passe en majuscules","DES du mot de passe sur la chaîne KGS!+#$%","HMAC-MD5 du mot de passe avec le nom d'utilisateur"],"nt_hash = md4(utf16le(password)), sans sel."],
+["Utilisateurs","Quelle faiblesse principale du hash NT permet l'usage de tables pré-calculées ?",["L'absence de sel","Sa longueur de 8 octets","L'utilisation d'AES","Le passage en majuscules"],"Pas de sel → rainbow tables."],
+["Utilisateurs","Laquelle de ces étapes appartient au calcul du hash LM ?",["Mise en majuscules et découpage en deux blocs de 7 caractères","Encodage UTF-16LE puis MD4","Ajout d'un sel aléatoire","HMAC-SHA1 sur 96 bits"],"LM : majuscules, 14 caractères, 2×7 octets, DES sur KGS!+#$%."],
+["Utilisateurs","Pourquoi un mot de passe de plus de 14 caractères est-il « inutile » avec LM ?",["Le mot de passe est tronqué à 14 caractères","LM refuse plus de 14 caractères","LM ne garde que les 7 premiers","LM chiffre chaque caractère séparément"],"Le calcul LM tronque à 14."],
+["Utilisateurs","Que signifie la valeur LM aad3b435b51404eeaad3b435b51404ee dans un dump ?",["LM n'est pas utilisé (LM d'une chaîne vide)","Le compte est désactivé","Le mot de passe est « password »","Le compte est un compte machine"],"C'est le hash LM de la chaîne vide."],
+["Utilisateurs","Le hash NT 31d6cfe0d16ae931b73c59d7e0c089c0 correspond à…",["un mot de passe vide","le compte krbtgt","un compte désactivé","un mot de passe « 123456 »"],"C'est le hash NT de la chaîne vide."],
+["Utilisateurs","Quelle taille ont les hashes LM et NT ?",["16 octets","8 octets","20 octets","32 octets"],"Tous deux font 16 octets (32 caractères hexadécimaux)."],
+["Utilisateurs","Quel est le format de ligne typique d'un dump de hashes ?",["utilisateur:rid:LM:NT:::","utilisateur:NT:LM:rid","rid@utilisateur:NT","utilisateur$NT$LM"],"<username>:<rid>:<LM>:<NT>:::"],
+["Utilisateurs","Quelle clé Kerberos est identique au hash NT ?",["La clé RC4 (RC4-HMAC)","La clé AES256","La clé AES128","La clé DES"],"RC4-HMAC utilise directement le hash NT."],
+["Utilisateurs","userAccountControl = 514. Que signifie cette valeur ?",["Compte normal désactivé (512 + 2)","Compte normal dont le mot de passe n'expire jamais","Compte ordinateur","Compte de trust"],"512 NORMAL_ACCOUNT + 2 ACCOUNTDISABLE."],
+["Utilisateurs","userAccountControl = 66048. Que signifie cette valeur ?",["Compte normal dont le mot de passe n'expire jamais (512 + 65536)","Compte désactivé sans mot de passe","Compte avec délégation non contrainte","Compte sans pré-authentification Kerberos"],"512 + 65536 DONT_EXPIRE_PASSWORD."],
+["Utilisateurs","userAccountControl = 546 correspond à…",["512 + 32 + 2 : normal, mot de passe non requis, désactivé","512 + 34 : normal et verrouillé","546 : compte de service géré","512 + 2 + 32 : normal, désactivé, chiffrement réversible"],"32 = PASSWD_NOTREQD."],
+["Utilisateurs","Que signifie le drapeau PASSWD_NOTREQD ?",["Le compte n'exige pas de mot de passe, sans que celui-ci soit forcément vide","Le compte a forcément un mot de passe vide","Le mot de passe n'expire jamais","Le compte ne peut pas changer son mot de passe"],"Seul un opérateur pouvant réinitialiser le mot de passe peut alors poser un mot de passe vide."],
+["Utilisateurs","Quelle valeur de drapeau UAC indique une délégation Kerberos non contrainte ?",["524288 (TRUSTED_FOR_DELEGATION)","1048576 (NOT_DELEGATED)","16777216","65536"],"TRUSTED_FOR_DELEGATION = 0x80000 = 524288."],
+["Utilisateurs","Le drapeau NOT_DELEGATED (1048576) correspond à quelle case de la console ?",["Le compte est sensible et ne peut pas être délégué","Le mot de passe n'expire jamais","L'utilisateur ne peut pas changer de mot de passe","Le compte est désactivé"],"Protection contre les abus de délégation."],
+["Utilisateurs","Quel drapeau UAC rend un compte vulnérable à l'ASREProast ?",["DONT_REQ_PREAUTH","DONT_EXPIRE_PASSWORD","NOT_DELEGATED","SMARTCARD_REQUIRED"],"Sans pré-authentification Kerberos, une partie de la réponse AS est cassable hors ligne."],
+["Utilisateurs","Quel privilège faut-il pour modifier TRUSTED_FOR_DELEGATION ou msDS-AllowedToDelegateTo ?",["SeEnableDelegationPrivilege","SeDebugPrivilege","SeBackupPrivilege","SeImpersonatePrivilege"],"Privilège donné par défaut aux administrateurs sur les DC."],
+["Utilisateurs","Pourquoi l'attribut Description est-il intéressant lors d'un audit ?",["Il contient parfois des mots de passe ou révèle le rôle du compte","Il contient le hash NT","Il n'est lisible que par les admins","Il définit les droits du compte"],"Tout utilisateur peut le lire ; des admins y notent parfois des mots de passe."],
+["Utilisateurs","Que signifie adminCount = 1 ?",["L'objet est ou a été protégé par AdminSDHolder","L'utilisateur est administrateur local de 1 machine","Le compte a 1 seul administrateur délégué","Le compte est membre direct de Domain Admins uniquement"],"Positionné par SDProp ; pas toujours nettoyé quand l'objet sort du groupe."],
+["Utilisateurs","Pourquoi le groupe primaire n'apparaît-il pas dans memberOf ?",["memberOf est calculé depuis l'attribut member des groupes, et le groupe primaire est référencé par primaryGroupID","Parce que c'est un groupe local","Parce qu'il est confidentiel","Il y apparaît toujours"],"Groupe primaire via primaryGroupID (513 = Domain Users)."],
+["Utilisateurs","Quel est le RID du compte Administrator intégré ?",["500","501","502","512"],"500 Administrator, 501 Guest, 502 krbtgt."],
+["Utilisateurs","Quel compte possède les secrets qui chiffrent les TGT Kerberos ?",["krbtgt","Administrator","Le compte machine du DC","Guest"],"Ses secrets permettent de forger des Golden Tickets."],
+["Utilisateurs","Comment reconnaît-on le compte d'un ordinateur ?",["Son nom se termine par $ et il est de classe computer","Son nom commence par PC-","Il n'a pas de SID","Il est dans la partition Configuration"],"Ex. WS01-10$, DC01$."],
+["Utilisateurs","Pourquoi Get-ADUser ne liste-t-il pas les comptes ordinateurs ?",["Ils sont de classe computer, sous-classe de user, et Get-ADUser filtre sur les utilisateurs","Ils n'ont pas de sAMAccountName","Ils sont cachés par une ACL","Ils sont dans le catalogue global uniquement"],"Get-ADObject -LDAPFilter \"objectClass=User\" les inclut."],
+["Utilisateurs","POKEMON$ apparaît dans Get-ADUser alors qu'il finit par $. De quoi s'agit-il probablement ?",["D'un compte de trust vers le domaine POKEMON","D'un compte ordinateur","D'un compte gMSA","D'un groupe"],"Les comptes de trust sont des objets user nommés <NetBIOS>$."],
+["Utilisateurs","Quels privilèges faut-il pour lister les utilisateurs du domaine ?",["Aucun privilège particulier : un utilisateur du domaine suffit","Domain Admins","Account Operators","Administrateur local du DC"],"net user /domain fonctionne pour tout utilisateur authentifié."],
+["Utilisateurs","Quel attribut d'un compte utilisateur en fait une cible de Kerberoasting ?",["servicePrincipalName","userPrincipalName","adminCount","primaryGroupID"],"Un SPN sur un compte utilisateur permet de demander un ticket chiffré avec son secret."],
+
+// ---------- Groupes ----------
+["Groupes","Dans quel domaine existe le groupe Enterprise Admins ?",["Uniquement dans le domaine racine de la forêt","Dans chaque domaine","Dans chaque site","Sur chaque DC en local"],"Il est ajouté aux Administrators de chaque domaine."],
+["Groupes","Quelle est la portée du groupe Domain Admins ?",["Global","Universal","Domain Local","Local machine"],"Domain Admins est global ; Enterprise Admins universel ; Administrators domaine local."],
+["Groupes","Quelle est la portée du groupe Enterprise Admins ?",["Universal","Global","Domain Local","Builtin local"],"Universal : membres et permissions dans toute la forêt."],
+["Groupes","Quelle est la portée du groupe BUILTIN\\Administrators d'un domaine ?",["Domain Local","Global","Universal","Machine locale uniquement"],"Il ne donne des droits que dans son domaine."],
+["Groupes","Un groupe Global peut contenir…",["uniquement des membres de son propre domaine","des membres de tout domaine approuvé","des membres de toute la forêt","uniquement des groupes universels"],"Global : membres du même domaine, permissions dans la forêt et domaines approbateurs."],
+["Groupes","Un groupe Domain Local peut recevoir des permissions…",["uniquement dans son propre domaine","dans toute la forêt","dans les forêts approbatrices","sur tous les postes du monde"],"Mais il accepte des membres de domaines approuvés."],
+["Groupes","Que signifie AGDLP ?",["Accounts → Global groups → Domain Local groups → Permissions","Admins → Groups → Domains → Policies","Accounts → GPO → Domain → Local Permissions","Authentication → Global → Delegation → Privileges"],"Méthode Microsoft pour attribuer les droits via des groupes imbriqués."],
+["Groupes","Avec AGDLP, à qui accorde-t-on les permissions NTFS ?",["Aux groupes Domain Local","Directement aux utilisateurs","Aux groupes Global","Au groupe Everyone"],"Les DL portent les ACE ; les GG regroupent les comptes."],
+["Groupes","Dans le TP, que contient DL_Espace_Apprenants_RW ?",["Les groupes globaux GG_Apprenants et GG_Enseignants","Les 12 utilisateurs apprenants directement","Le groupe Domain Users","L'OU Apprenants"],"On imbrique des GG dans le DL, puis le DL reçoit Modify en NTFS."],
+["Groupes","Quel groupe permet à ses membres d'exécuter du code comme SYSTEM sur les DC via une DLL ?",["DNSAdmins","Print Operators","Remote Desktop Users","Domain Users"],"Le service DNS peut charger une DLL arbitraire configurée par un DNSAdmin."],
+["Groupes","Que ne peuvent PAS faire les membres de Protected Users ?",["S'authentifier en NTLM","S'authentifier en Kerberos","Ouvrir une session interactive","Utiliser AES"],"Kerberos uniquement, sans DES/RC4, sans délégation, TGT de 4 h non renouvelable."],
+["Groupes","Combien de temps vit un TGT d'un membre de Protected Users ?",["4 heures, sans renouvellement","10 heures renouvelables 7 jours","1 heure","24 heures"],"Durée de vie réduite à 4 heures."],
+["Groupes","Pourquoi éviter de placer des comptes de service dans Protected Users ?",["Ils perdent NTLM et la délégation, ce qui casse souvent les applications","Ils deviennent Domain Admins","Leur mot de passe devient vide","Ils ne peuvent plus être interrogés en LDAP"],"Groupe prévu pour les comptes humains privilégiés."],
+["Groupes","Quel groupe opérateur peut se connecter aux DC et sauvegarder/restaurer leurs fichiers ?",["Backup Operators","Print Operators","Account Operators","Group Policy Creator Owners"],"Lecture possible de NTDS.dit via SeBackupPrivilege."],
+["Groupes","Account Operators peut modifier les membres de…",["nombreux groupes, dont Server Operators, mais pas les groupes d'administration","Domain Admins","Enterprise Admins","Schema Admins"],"Point d'escalade souvent sous-estimé."],
+["Groupes","Quel groupe peut modifier le schéma de l'annuaire ?",["Schema Admins","Domain Admins","Account Operators","DnsUpdateProxy"],"Schema Admins (RID 518)."],
+["Groupes","Quel groupe permet de créer/éditer des GPO ?",["Group Policy Creator Owners","Server Operators","Remote Desktop Users","Cert Publishers"],"GPCO."],
+["Groupes","Où Domain Admins est-il ajouté par défaut ?",["Au groupe Administrators du domaine et aux Administrateurs locaux des machines jointes","Uniquement au groupe Administrators du domaine racine","Au groupe Enterprise Admins","À aucun groupe"],"D'où son contrôle sur toutes les machines."],
+["Groupes","Quel groupe historique d'Exchange pouvait permettre un DCSync ?",["Exchange Windows Permissions","Exchange Servers","Organization Management","DnsAdmins"],"WriteDacl sur l'objet domaine avant le correctif de 2019."],
+
+// ---------- DC et ports ----------
+["DC et ports","Quelle requête DNS identifie les DC sans authentification ?",["L'enregistrement SRV _ldap._tcp.dc._msdcs.<domaine>","L'enregistrement A de wpad","L'enregistrement MX du domaine","L'enregistrement PTR du DC"],"nslookup -q=srv _ldap._tcp.dc._msdcs.contoso.local"],
+["DC et ports","Quelle commande liste les DC mais nécessite un utilisateur ?",["nltest /dclist:<domaine>","nslookup -q=srv","nbtscan","ping -a"],"nltest interroge Netlogon."],
+["DC et ports","Port de Kerberos ?",["88","389","464","135"],"464 = kpasswd."],
+["DC et ports","Port du LDAP du catalogue global ?",["3268","389","636","9389"],"3269 en LDAPS."],
+["DC et ports","Port de LDAPS ?",["636","389","3269","443"],"LDAP sur TLS."],
+["DC et ports","Quel service écoute sur 9389 ?",["ADWS (Active Directory Web Services)","WinRM","LDAP GC","RPC Endpoint Mapper"],"Utilisé par le module PowerShell ActiveDirectory."],
+["DC et ports","Quel service écoute sur 135 ?",["RPC Endpoint Mapper","NetBIOS Session","SMB","kpasswd"],"Il indique sur quel port dynamique joindre une interface RPC."],
+["DC et ports","Port de kpasswd (changement de mot de passe Kerberos) ?",["464","88","445","593"],"kpasswd5 sur 464."],
+["DC et ports","Quels ports utilise WinRM par défaut ?",["5985 (HTTP) et 5986 (HTTPS)","80 et 443","5900 et 5901","8080 et 8443"],"PowerShell Remoting."],
+["DC et ports","Quelle plage correspond aux ports RPC dynamiques ?",["49152-65535","1024-5000","135-139","3000-4000"],"Plage dynamique moderne."],
+["DC et ports","Port 42 sur un DC ?",["WINS","DNS","NetBIOS datagram","Telnet"],"Résolution NetBIOS centralisée."],
+["DC et ports","Port 593 ?",["RPC over HTTP Endpoint Mapper","SMB over QUIC","LDAP GC","WSUS"],"ncacn_http."],
+["DC et ports","Port 139 ?",["NetBIOS Session Service","NetBIOS Name Service","SMB direct","LDAP"],"137 = Name Service, 138 = Datagram, 139 = Session."],
+["DC et ports","Quels droits sont nécessaires pour un DCSync ?",["DS-Replication-Get-Changes et DS-Replication-Get-Changes-All sur l'objet domaine","GenericRead sur le conteneur Users","SeBackupPrivilege sur le DC","Être membre de Remote Desktop Users"],"Droits étendus de réplication, détenus par les DC et administrateurs."],
+["DC et ports","Quel protocole est utilisé par un DCSync ?",["DRSR (réplication d'annuaire, DRSUAPI)","SAMR","LDAP simple bind","SMB uniquement"],"L'attaquant se fait passer pour un DC qui réplique."],
+["DC et ports","Pourquoi plusieurs DC dans un domaine ?",["Répartir la charge et éviter un point unique de défaillance","Parce que chaque DC ne stocke qu'une partie des utilisateurs","Pour séparer Kerberos et LDAP","Parce que NTLM l'exige"],"Ils répliquent entre eux la base complète du domaine."],
+["DC et ports","Quels outils permettent une copie locale de ntds.dit sur le DC ?",["ntdsutil (IFM) ou vssadmin (cliché instantané)","gpupdate et gpresult","nltest et netdom","dsquery et dsget"],"Copie locale ; la ruche SYSTEM est aussi nécessaire."],
+["DC et ports","Quel risque opérationnel présente un DCSync de tous les comptes d'un gros domaine ?",["Saturation mémoire et plantage du DC qui répond","Suppression des comptes","Réinitialisation du krbtgt","Arrêt de la réplication DNS"],"Mise en garde du document de référence."],
+
+// ---------- Postes ----------
+["Postes Windows","Pourquoi un scan SMB permet-il d'obtenir nom de machine et domaine sans compte ?",["Le message NTLM CHALLENGE contient ces informations (AvPairs)","SMB envoie le hash de la machine","Le partage IPC$ est anonyme","Le port 445 diffuse un beacon"],"ntlm-info / smb-os-discovery exploitent le CHALLENGE."],
+["Postes Windows","Quel port permet de résoudre un nom NetBIOS à partir d'une IP (nbtscan) ?",["137","139","445","5355"],"NetBIOS Name Service."],
+["Postes Windows","Comment PsExec obtient-il un shell distant ?",["Il dépose un binaire via ADMIN$ et crée un service via SCMR","Il ouvre une session RDP cachée","Il utilise WinRM sur 5985","Il exploite le spouleur"],"Shell SYSTEM ; nécessite des droits administrateur sur la cible."],
+["Postes Windows","Quel port supplémentaire wmiexec utilise-t-il en plus de 445 ?",["135","3389","5985","88"],"WMI passe par DCOM/RPC sur TCP."],
+["Postes Windows","Pourquoi faut-il cibler un nom d'hôte plutôt qu'une IP avec Kerberos ?",["Kerberos identifie le service par son nom (SPN) ; une IP donne KDC_ERR_S_PRINCIPAL_UNKNOWN","Parce que les IP sont bloquées par le pare-feu","Parce que Kerberos ne fonctionne qu'en IPv6","Ce n'est pas nécessaire"],"Avec une IP, Windows retombe sur NTLM."],
+["Postes Windows","Avec les outils Windows, comment forcer NTLM vers un partage ?",["Utiliser l'adresse IP au lieu du nom (\\\\192.168.100.2\\C$)","Ajouter /ntlm à la commande dir","Utiliser le nom FQDN","Passer par le port 139 uniquement"],"Pas de SPN pour une IP → pas de Kerberos."],
+["Postes Windows","Sur quelles éditions PowerShell Remoting est-il activé par défaut ?",["Windows Server (depuis 2012 R2)","Windows 10/11","Toutes les éditions","Aucune"],"Pas activé par défaut sur les postes clients."],
+["Postes Windows","Que fait RDP avec le mot de passe de l'utilisateur, par défaut ?",["Il l'envoie à la cible (CredSSP), qui le met en cache dans LSASS","Il ne l'envoie jamais","Il l'envoie au DC seulement","Il le stocke dans SYSVOL"],"D'où le risque de vol d'identifiants après une connexion RDP."],
+["Postes Windows","Quel est l'effet du mode Restricted Admin de RDP ?",["Les identifiants ne sont pas envoyés ni mis en cache sur la cible","Le RDP est limité aux administrateurs du domaine","Le RDP passe en lecture seule","Le presse-papiers est désactivé"],"Contrepartie : la session n'accède pas au réseau avec les identifiants, et le PtH devient possible."],
+["Postes Windows","Quelle valeur de registre doit être à 0 sur la cible pour autoriser Restricted Admin ?",["HKLM\\System\\CurrentControlSet\\Control\\Lsa\\DisableRestrictedAdmin","UseLogonCredential","LmCompatibilityLevel","RunAsPPL"],"DisableRestrictedAdmin = 0."],
+["Postes Windows","Quelle option mstsc active Remote Credential Guard ?",["/remoteguard","/restrictedadmin","/admin","/public"],"Les tickets restent sur le poste client, rien à voler sur la cible."],
+];
+Q.push(
+// ---------- Identifiants ----------
+["Identifiants","Dans quel processus Windows les identifiants des sessions interactives sont-ils mis en cache ?",["lsass.exe","winlogon.exe","svchost.exe","explorer.exe"],"Local Security Authority Subsystem Service, pour le SSO."],
+["Identifiants","Quel privilège est nécessaire pour lire la mémoire de LSASS ?",["SeDebugPrivilege","SeBackupPrivilege","SeShutdownPrivilege","SeChangeNotifyPrivilege"],"Détenu par les administrateurs ; un simple utilisateur ne l'a pas."],
+["Identifiants","Un utilisateur se connecte à un partage SMB d'un serveur en Kerberos. Ses identifiants sont-ils en cache dans le LSASS du serveur ?",["Non, seule une preuve (ticket) est transmise, sauf délégation","Oui, toujours","Oui, mais seulement le mot de passe clair","Seulement si le serveur est un DC"],"Logon réseau : pas de cache des secrets de l'utilisateur."],
+["Identifiants","Quel SSP stocke le mot de passe en clair quand il est activé ?",["WDigest (wdigest.dll)","Kerberos (kerberos.dll)","Schannel","Negotiate"],"Contrôlé par UseLogonCredential."],
+["Identifiants","Quelle valeur de UseLogonCredential désactive le cache WDigest en clair ?",["0","1","2","5"],"À imposer par GPO : un attaquant peut la repasser à 1."],
+["Identifiants","Depuis quelles versions WDigest ne met-il plus le mot de passe en cache par défaut ?",["Windows 8.1 / Server 2012 R2 et suivants","Windows XP","Windows 7 sans correctif","Jamais"],"Sur 7/2008 R2 il faut KB2871997 + la clé de registre."],
+["Identifiants","Quelle technologie isole les secrets de LSASS grâce à la virtualisation ?",["Credential Guard","AppLocker","BitLocker","SmartScreen"],"Basée sur VBS (Virtualization-Based Security)."],
+["Identifiants","Que signifie exécuter LSASS en PPL ?",["Protected Process Light : les processus non protégés ne peuvent pas lire sa mémoire","Le processus tourne sous un compte utilisateur limité","LSASS est déplacé vers le DC","LSASS ne charge plus de SSP"],"Option RunAsPPL."],
+["Identifiants","Que contient la ruche SAM d'un poste ?",["Les hashes NT des comptes locaux","Les hashes des comptes du domaine","Les GPO locales","Les tickets Kerberos"],"Comptes locaux uniquement."],
+["Identifiants","Pourquoi faut-il la ruche SYSTEM en plus de SAM et SECURITY pour exploiter une copie ?",["Elle contient la BootKey/SysKey qui chiffre SAM et SECURITY","Elle contient les hashes des administrateurs","Elle contient la clé du krbtgt","Elle n'est pas nécessaire"],"Sans la BootKey, SAM/SECURITY restent chiffrées."],
+["Identifiants","Qui peut lire les LSA secrets ?",["Le compte SYSTEM local","Tout utilisateur authentifié","Uniquement le DC","Le groupe Users"],"Stockés dans HKLM\\SECURITY\\Policy\\Secrets."],
+["Identifiants","Que contient le LSA secret $MACHINE.ACC ?",["Le mot de passe du compte ordinateur du domaine","Le mot de passe de l'administrateur local","La clé DPAPI de l'utilisateur","Le mot de passe d'auto-logon"],"Changé tous les 30 jours par défaut."],
+["Identifiants","Tous les combien le mot de passe d'un compte ordinateur change-t-il par défaut ?",["30 jours","90 jours","7 jours","Jamais"],"Changement automatique tous les 30 jours."],
+["Identifiants","Un LSA secret nommé _SC_mysql contient…",["le mot de passe du compte qui exécute le service mysql","le hash de l'administrateur MySQL","la configuration du service","un ticket Kerberos"],"Les services lancés sous un compte stockent son mot de passe en LSA secrets."],
+["Identifiants","Où peut se trouver le mot de passe d'auto-logon ?",["Dans le LSA secret DefaultPassword ou la clé Winlogon","Dans SYSVOL","Dans NTDS.dit uniquement","Dans le fichier hosts"],"DefaultDomainName et DefaultUserName sont dans la clé Winlogon."],
+["Identifiants","Que sont les Domain Cached Credentials (DCC2 / MSCACHEv2) ?",["Des empreintes des derniers utilisateurs du domaine connectés, pour ouvrir une session sans DC","Des hashes NT utilisables directement en Pass-the-Hash","Des tickets Kerberos sauvegardés","Des copies de NTDS.dit"],"Stockés dans la ruche SECURITY."],
+["Identifiants","Peut-on utiliser un hash DCC2 pour un Pass-the-Hash ?",["Non, il ne peut qu'être cassé hors ligne","Oui, comme un hash NT","Oui, mais seulement sur le DC","Oui, en RDP uniquement"],"Format différent du hash NT."],
+["Identifiants","Pourquoi le même mot de passe d'administrateur local sur tous les postes est-il dangereux ?",["Le hash NT récupéré sur un poste ouvre tous les autres","Parce que Windows le refuse","Parce qu'il bloque les GPO","Parce qu'il désactive LAPS"],"Solution : LAPS."],
+["Identifiants","Quel fichier conserve l'historique PowerShell d'un utilisateur ?",["ConsoleHost_history.txt (PSReadLine) dans AppData\\Roaming","history.ps1 dans System32","PSHistory.log dans C:\\Windows\\Temp","Le journal Security"],"Peut contenir des mots de passe tapés en ligne de commande."],
+["Identifiants","Un utilisateur local « simple » du poste peut-il récupérer directement les hashes de LSASS ?",["Non, il lui faut d'abord une élévation de privilèges (admin/SYSTEM)","Oui, avec n'importe quel outil","Oui, si l'antivirus est actif","Oui, via net user"],"Prérequis : SeDebugPrivilege ou SYSTEM."],
+["Identifiants","Dans le scénario du TP, un admin s'est connecté en RDP puis localement sur un poste. Quel risque ?",["Ses identifiants restent en mémoire LSASS et en cache DCC2 sur ce poste","Aucun, RDP ne laisse rien","Son compte est désactivé","Sa session est automatiquement chiffrée par Credential Guard"],"Raison du modèle d'administration en tiers."],
+["Identifiants","Quelle DLL implémente le SSP NTLM (MSV) ?",["msv1_0.dll","secur32.dll","kerberos.dll","credssp.dll"],"Elle met en cache les hashes NT."],
+
+// ---------- Base AD ----------
+["Base AD","De quelle classe la classe Computer hérite-t-elle ?",["User","Group","Container","Person uniquement"],"Les ordinateurs ont donc sAMAccountName, mots de passe…"],
+["Base AD","De quelle classe héritent toutes les classes ?",["Top","Object","Root","Schema"],"Top définit objectClass, objectGUID…"],
+["Base AD","Quelle différence entre objectGUID et objectSid ?",["Le GUID identifie tout objet ; le SID n'existe que pour les principaux de sécurité","Ce sont deux noms du même attribut","Le SID identifie tout objet ; le GUID seulement les utilisateurs","Le GUID change à chaque renommage"],"OU, GPO, contacts ont un GUID mais pas de SID."],
+["Base AD","Les attributs unicodePwd et userPassword sont…",["en écriture seule","lisibles par Authenticated Users","lisibles par les admins uniquement","stockés dans SYSVOL"],"Personne ne peut les lire via LDAP."],
+["Base AD","Comment un attribut est-il marqué confidentiel ?",["Drapeau 128 dans searchFlags de sa définition de schéma","Préfixe conf- dans son nom","ACE Deny Everyone sur le schéma","Il est placé dans la partition Configuration"],"Lecture : ReadProperty + CONTROL_ACCESS."],
+["Base AD","Quel attribut LAPS est confidentiel et contient le mot de passe admin local ?",["ms-Mcs-AdmPwd","ms-Mcs-AdmPwdExpirationTime","msDS-ManagedPassword","unixUserPassword"],"Lisible par défaut par les Domain Admins seulement."],
+["Base AD","Qu'est-ce qu'un « principal » en AD ?",["Une entité de sécurité (utilisateur, groupe, ordinateur) identifiée par un SID","Le DC principal (PDC)","Le premier compte créé","Une OU racine"],"Peut recevoir des droits."],
+["Base AD","SID S-1-5-11 ?",["Authenticated Users","Everyone","SYSTEM","Anonymous Logon"],"Tous les utilisateurs authentifiés."],
+["Base AD","SID S-1-5-18 ?",["Local System (SYSTEM)","Network Service","Authenticated Users","Administrators"],"Compte système local."],
+["Base AD","SID S-1-1-0 ?",["Everyone","Authenticated Users","Interactive","Creator Owner"],"Tout le monde."],
+["Base AD","SID S-1-5-10 ?",["Principal Self","Anonymous","Enterprise DCs","Batch"],"L'objet lui-même dans son descripteur."],
+["Base AD","RID 512 ?",["Domain Admins","Domain Users","Enterprise Admins","Administrator"],"513 = Domain Users, 519 = Enterprise Admins."],
+["Base AD","RID 513 ?",["Domain Users","Domain Guests","Domain Computers","Domain Controllers"],"Groupe primaire par défaut."],
+["Base AD","RID 519 ?",["Enterprise Admins","Schema Admins","Domain Admins","Domain Controllers"],"Dans le domaine racine."],
+["Base AD","Dans un DN, que représentent les composants DC= ?",["Les parties du nom de domaine","Les contrôleurs de domaine","Les conteneurs de données","Les catalogues"],"it.domain.com → DC=it,DC=domain,DC=com."],
+["Base AD","CN=Users dans CN=Administrator,CN=Users,DC=contoso,DC=local est…",["un conteneur, pas une OU","une OU","un groupe","une partition"],"On ne peut pas lier de GPO au conteneur Users."],
+["Base AD","Différence entre une OU et un groupe de sécurité ?",["L'OU organise les objets et reçoit des GPO ; le groupe sert à attribuer des permissions","Aucune","Le groupe reçoit des GPO ; l'OU des permissions NTFS","L'OU n'existe qu'en workgroup"],"On ne lie pas de GPO à un groupe."],
+["Base AD","Comment appelle-t-on des groupes synchronisés automatiquement avec le contenu d'une OU ?",["Shadow groups","Ghost groups","Linked groups","Mirror OU"],"Terme employé dans le document de référence."],
+["Base AD","Quelle partition stocke les définitions des classes et attributs ?",["Schema","Configuration","Domain","DomainDnsZones"],"Partition de schéma, commune à la forêt."],
+["Base AD","Quelle partition contient la configuration de la forêt (sites, alias HOST…) ?",["Configuration","Schema","Domain","ForestDnsZones"],"CN=Configuration,DC=…"],
+["Base AD","Où sont stockés les enregistrements d'une zone DNS intégrée au domaine ?",["Dans la partition DomainDnsZones","Dans SYSVOL","Dans un fichier .dns uniquement","Dans la partition Schema"],"ForestDnsZones pour la forêt."],
+["Base AD","Que contient un catalogue global ?",["Une copie partielle en lecture seule des objets des autres domaines de la forêt","Tous les attributs de tous les domaines","Uniquement le schéma","Les GPO de la forêt"],"Sous-ensemble d'attributs (Partial Attribute Set)."],
+["Base AD","Format d'un SPN ?",["classe_service/machine[:port]","machine@domaine","DOMAINE\\service","service:port@machine"],"Ex. ldap/dc01.contoso.local."],
+["Base AD","Que représente la classe de service HOST ?",["Un alias regroupant de nombreux services (cifs, http, schedule…)","Le service DNS","Le service Kerberos","Uniquement le service RDP"],"Défini dans la partition Configuration."],
+["Base AD","Pourquoi un SPN sur un compte utilisateur au mot de passe faible est-il un risque ?",["Un ticket de service chiffré avec son secret peut être demandé puis cassé hors ligne (Kerberoast)","Le SPN révèle le mot de passe en LDAP","Le compte devient admin","Le compte ne peut plus se connecter"],"Les comptes machines ont des mots de passe trop complexes pour être cassés."],
+["Base AD","Quelle solution limite le risque Kerberoast pour les comptes de service ?",["gMSA (mots de passe longs gérés automatiquement)","Mettre le SPN dans la description","Désactiver LDAP","Utiliser RC4"],"Group Managed Service Accounts."],
+
+// ---------- LDAP ----------
+["LDAP","Quel protocole est utilisé par le module PowerShell ActiveDirectory ?",["ADWS (port 9389)","LDAP 389 direct","SAMR","DRSR"],"ADWS est apparu avec Windows Server 2008 R2."],
+["LDAP","Que signifie l'OID 1.2.840.113556.1.4.803 dans un filtre LDAP ?",["ET bit à bit (tester un drapeau)","OU bit à bit","Appartenance récursive","Comparaison de chaînes insensible à la casse"],"Ex. userAccountControl:1.2.840.113556.1.4.803:=2."],
+["LDAP","Que signifie l'OID 1.2.840.113556.1.4.1941 ?",["LDAP_MATCHING_RULE_IN_CHAIN : appartenance aux groupes imbriqués","ET bit à bit","OU bit à bit","Recherche de SID"],"Membres directs et indirects."],
+["LDAP","Que renvoie (&(objectCategory=person)(objectClass=user)(!(userAccountControl:1.2.840.113556.1.4.803:=2))) ?",["Les utilisateurs actifs","Les utilisateurs désactivés","Les ordinateurs","Les comptes sans mot de passe"],"Le ! exclut ceux qui ont le bit 2 (désactivé)."],
+["LDAP","Que renvoie (&(objectclass=group)(member=*)) ?",["Les groupes qui ont au moins un membre","Tous les membres de tous les groupes","Les groupes vides","Les utilisateurs membres d'un groupe"],"member=* teste la présence de l'attribut."],
+["LDAP","Quel filtre trouve les ordinateurs à délégation non contrainte ?",["userAccountControl:1.2.840.113556.1.4.803:=524288","userAccountControl:1.2.840.113556.1.4.803:=2","userAccountControl=512","msDS-AllowedToDelegateTo=*"],"Bit TRUSTED_FOR_DELEGATION."],
+["LDAP","Quel objet .NET le TP utilise-t-il pour lister toutes les entrées de l'annuaire ?",["System.DirectoryServices.DirectorySearcher","System.Net.Dns","Microsoft.ActiveDirectory.Management.ADUser","System.Security.Principal.WindowsIdentity"],"$s = New-Object System.DirectoryServices.DirectorySearcher; $s.FindAll()"],
+["LDAP","Quel protocole utilise net user /domain ?",["SAMR","LDAP","ADWS","Kerberos"],"Security Account Manager Remote."],
+["LDAP","Quel protocole permet aux machines de faire vérifier une authentification NTLM par le DC ?",["Netlogon (NRPC)","DRSR","LDAP","SMB uniquement"],"Pass-through authentication ; protocole de Zerologon."],
+["LDAP","Raccourci de la console « Utilisateurs et ordinateurs Active Directory » ?",["dsa.msc","gpmc.msc","dssite.msc","dsac.exe"],"ADUC."],
+["LDAP","Quel outil GUI gère les Fine-Grained Password Policies et Authentication Policies ?",["Centre d'administration AD (dsac.exe)","dsa.msc","gpmc.msc","dssite.msc"],"Console plus récente que ADUC."],
+["LDAP","Raccourci de la console Sites et services AD ?",["dssite.msc","dsa.msc","domain.msc","gpmc.msc"],"Configuration de réplication, sites…"],
+["LDAP","Quel outil CLI sert surtout à gérer la réplication AD ?",["repadmin.exe","dsquery.exe","nltest.exe","netdom.exe"],"Peut aussi interroger métadonnées et attributs."],
+["LDAP","Depuis quelle version les DC refusent-ils par défaut les requêtes LDAP anonymes de listage ?",["Windows Server 2003","Windows 2000","Windows Server 2012","Windows Server 2019"],"Le bind anonyme réussit mais ne liste rien."],
+["LDAP","Quel événement génère la journalisation des recherches LDAP (Field Engineering) ?",["1644","4624","4769","5145"],"Très verbeux, peut affecter les performances des DC."],
+["LDAP","Que permet le mode « List Object Access » ?",["Exiger le droit de lister les conteneurs ; rare et déconseillé car il casse des applications","Autoriser le LDAP anonyme","Chiffrer LDAP","Lister les objets supprimés"],"Change les permissions par défaut des utilisateurs authentifiés."],
+["LDAP","Avec quel droit un délégué peut-il lire un attribut confidentiel ?",["CONTROL_ACCESS sur l'attribut","WriteOwner","ListObject","Self"],"Par défaut seuls les admins."],
+
+// ---------- Authentification ----------
+["Authentification","Quel protocole est le seul possible pour authentifier à distance un compte local ?",["NTLM","Kerberos","LDAP","RADIUS"],"Kerberos nécessite un KDC (le DC)."],
+["Authentification","Quel mécanisme permet au client et au serveur de choisir entre Kerberos et NTLM ?",["SPNEGO (Negotiate SSP)","CredSSP","Schannel","Netlogon"],"Messages NegTokenInit / NegTokenResp."],
+["Authentification","GSS-API fournit…",["une interface générique d'authentification (pas d'autorisation)","un protocole d'autorisation","un chiffrement de disque","un annuaire"],"RFC 2743."],
+["Authentification","Quel est l'équivalent Microsoft de GSS-API ?",["SSPI","LSA","SAMR","WMI"],"InitializeSecurityContext / AcceptSecurityContext."],
+["Authentification","Quelle DLL implémente le Negotiate SSP ?",["secur32.dll","msv1_0.dll","kerberos.dll","wdigest.dll"],"Délègue à Kerberos ou NTLM."],
+["Authentification","Quel SSP fournit SSL/TLS ?",["Schannel (schannel.dll)","CredSSP","Digest","Negotiate"],"Secure Channel."],
+["Authentification","Quel SSP crée un canal TLS puis transmet les identifiants complets au serveur (RDP) ?",["CredSSP","Schannel","Kerberos","NTLM"],"D'où le cache des identifiants sur la cible en RDP."],
+["Authentification","Où un SSP personnalisé est-il déclaré ?",["HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\Security Packages","HKCU\\Software\\Microsoft\\SSP","C:\\Windows\\SYSVOL\\ssp","Dans une GPO uniquement"],"Un SSP malveillant peut capter les mots de passe : clé à surveiller."],
+["Authentification","Quels sont les trois messages NTLM dans l'ordre ?",["NEGOTIATE, CHALLENGE, AUTHENTICATE","HELLO, CHALLENGE, RESPONSE","AS-REQ, TGS-REQ, AP-REQ","INIT, ACCEPT, FINISH"],"Encapsulés dans SMB, HTTP, LDAP…"],
+["Authentification","Le hash NT circule-t-il sur le réseau pendant une authentification NTLM ?",["Non, seule une réponse au défi calculée avec lui circule","Oui, en clair","Oui, chiffré en AES","Seulement en NTLMv1"],"La réponse est appelée Net-NTLM hash."],
+["Authentification","Comment un serveur membre vérifie-t-il la réponse NTLM d'un compte du domaine ?",["Il la transmet au DC via Netlogon","Il la compare au hash stocké dans sa SAM","Il demande un TGT","Il interroge le catalogue global en LDAP"],"NetrLogonSamLogonWithFlags."],
+["Authentification","Quel algorithme calcule la réponse NTLMv1 ?",["DES avec le hash NT comme clé","HMAC-MD5","AES-256","SHA-256"],"Faible, cassable très vite."],
+["Authentification","Quel algorithme calcule la réponse NTLMv2 ?",["HMAC-MD5 sur défis serveur/client, horodatage et AvPairs","DES","MD4","RC4 seul"],"Les AvPairs protègent notamment le drapeau MIC."],
+["Authentification","À quoi sert le MIC dans le message AUTHENTICATE ?",["Protéger l'intégrité des trois messages NTLM","Chiffrer le mot de passe","Identifier le DC","Compresser les messages"],"Message Integrity Code (HMAC-MD5)."],
+["Authentification","Pourquoi NTLMv1 est-il vulnérable à la modification des messages lors d'un relais ?",["Il ne prend pas en compte les drapeaux ni le MIC dans la réponse","Il n'utilise pas de défi","Il transmet le mot de passe en clair","Il ne fonctionne qu'en HTTP"],"On peut retirer le MIC et désactiver la signature."],
+["Authentification","Qu'est-ce que le Pass-the-Hash ?",["S'authentifier en NTLM avec le hash NT sans connaître le mot de passe","Casser un hash avec hashcat","Envoyer un hash par e-mail","Transférer un ticket Kerberos"],"Le hash suffit pour calculer la réponse au défi."],
+["Authentification","Un Pass-the-Hash génère-t-il des échecs d'authentification ?",["Non","Oui, un par tentative","Oui, sur le DC uniquement","Seulement si NTLMv2"],"L'authentification réussit normalement."],
+["Authentification","Quel est le principe du relais NTLM ?",["Un intermédiaire relaie l'authentification d'une victime vers un autre serveur","Rejouer un ancien ticket Kerberos","Casser un hash en ligne","Copier ntds.dit"],"L'attaquant ne connaît pas la clé de session."],
+["Authentification","Qu'est-ce qui fait échouer un relais NTLM ?",["La signature exigée (l'attaquant ne connaît pas la clé de session)","Le chiffrement du disque","L'utilisation de SMBv3 sans signature","Un mot de passe long"],"Plus channel binding / EPA."],
+["Authentification","Par défaut, quels serveurs exigent la signature SMB ?",["Les contrôleurs de domaine","Tous les serveurs Windows","Aucun","Uniquement les postes clients"],"Les autres serveurs ne l'exigent pas par défaut."],
+["Authentification","Par défaut, la signature LDAP est-elle exigée par les DC ?",["Non, elle est négociée mais pas imposée","Oui, depuis Windows 2000","Oui, LDAP est toujours chiffré","LDAP ne supporte pas la signature"],"À imposer : Domain controller: LDAP server signing requirements."],
+["Authentification","Pourquoi HTTP est-il une source privilégiée pour un relais NTLM vers LDAP ?",["HTTP n'annonce pas de signature, donc LDAP ne l'exige pas","HTTP utilise Kerberos","HTTP chiffre le MIC","HTTP est plus rapide"],"Scénario de PrivExchange."],
+["Authentification","Qu'apporte le Channel Binding / EPA ?",["Lier l'authentification au service ou au canal TLS visé, ce qui fait échouer un relais","Chiffrer le hash NT","Désactiver NTLM","Ajouter un second facteur"],"Service binding (SPN) ou TLS binding (CBT)."],
+["Authentification","Quelle valeur de LmCompatibilityLevel fait refuser LM et NTLM (v1) par le DC ?",["5","3","1","0"],"Niveau recommandé ; 4 refuse seulement LM."],
+["Authentification","LmCompatibilityLevel = 3 côté client signifie…",["Le client n'envoie que NTLMv2","Le client envoie LM et NTLM","Le DC refuse NTLM","NTLM est désactivé"],"Le refus côté DC commence à 4."],
+["Authentification","Quel paramètre GPO correspond à LmCompatibilityLevel ?",["Network security: LAN Manager authentication level","Network access: Restrict anonymous","Microsoft network server: Digitally sign communications","Interactive logon: Number of previous logons to cache"],"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\LmCompatibilityLevel."],
+["Authentification","Pourquoi les réponses NTLMv1 capturées sont-elles plus faciles à casser que les NTLMv2 ?",["Elles reposent sur des algorithmes plus faibles (DES)","Elles contiennent le mot de passe","Elles sont plus longues","Elles ne sont pas salées par un défi"],"Il faut interdire NTLMv1."],
+["Authentification","Qu'est-ce qu'une réponse Net-NTLM capturée ?",["Une valeur cassable hors ligne pour retrouver le mot de passe, mais non rejouable directement en PtH","Le hash NT en clair","Un ticket Kerberos","Un fichier ntds.dit"],"Elle dépend du défi du serveur."],
+
+// ---------- Logons ----------
+["Types de logon","Quel type de logon correspond à une connexion RDP ?",["RemoteInteractive (10)","Network (3)","Interactive (2)","Service (5)"],"Les identifiants sont mis en cache sur la cible."],
+["Types de logon","Quel type de logon correspond à l'accès à un partage SMB ?",["Network (3)","Interactive (2)","Batch (4)","NewCredentials (9)"],"Pas de cache des identifiants sur la cible."],
+["Types de logon","Quel type de logon laisse les identifiants en cache sur la machine cible ?",["Interactive","Network","Aucun","Uniquement Batch"],"Aussi RemoteInteractive, NetworkCleartext, Service, Batch."],
+["Types de logon","PsExec et WinRM (par défaut) utilisent quel type de logon ?",["Network","RemoteInteractive","Interactive","NetworkCleartext"],"Même s'ils fournissent un shell."],
+["Types de logon","PowerShell Remoting avec CredSSP produit quel type de logon ?",["NetworkCleartext (8)","Network (3)","Batch (4)","Interactive (2)"],"Le mot de passe est envoyé à la cible."],
+["Types de logon","runas /netonly produit quel type de logon ?",["NewCredentials (9)","Interactive (2)","Network (3)","Service (5)"],"Identifiants utilisés seulement pour le réseau."],
+["Types de logon","Pourquoi runas /netonly peut-il servir aux défenseurs ?",["Les identifiants ne sont pas vérifiés à la saisie : on peut placer de faux identifiants (honey credentials)","Il désactive mimikatz","Il chiffre LSASS","Il bloque NTLM"],"Leur utilisation signale un attaquant."],
+["Types de logon","Le mot de passe d'un compte de service est stocké…",["dans les LSA secrets","dans SYSVOL","dans NTDS.dit du poste","dans le fichier services"],"Logon de type Service."],
+["Types de logon","Quel droit faut-il pour ouvrir une session RDP ?",["SeRemoteInteractiveLogonRight (ou être dans Remote Desktop Users)","SeNetworkLogonRight","SeBatchLogonRight","SeServiceLogonRight"],"Ou Administrators."],
+["Types de logon","Quand a lieu le logon d'une tâche planifiée ?",["À son exécution, pas à sa création","À sa création","Au redémarrage du DC","Jamais"],"Type Batch (4)."],
+["Types de logon","Les Backup Operators ont SeBatchLogonRight. Peuvent-ils créer des tâches par défaut ?",["Non","Oui","Seulement sur les DC","Seulement en CredSSP"],"Avoir le droit d'ouverture n'implique pas le droit de création."],
+["Types de logon","Lors d'un logon interactif avec un compte du domaine et le DC injoignable, Windows vérifie…",["les Domain Cached Credentials","la SAM locale","le fichier hosts","le catalogue global"],"Cache des derniers utilisateurs connectés."],
+
+// ---------- ACL ----------
+["ACL","Quelles parties contient un descripteur de sécurité ?",["Propriétaire, groupe primaire, DACL, SACL","Uniquement une DACL","SID, GUID et UPN","Une liste de GPO"],"Attribut nTSecurityDescriptor."],
+["ACL","À quoi sert la SACL ?",["Définir quels accès sont journalisés","Définir qui a accès","Définir le propriétaire","Lister les GPO"],"Utile en défense."],
+["ACL","Ordre de priorité des ACE ?",["Refus explicite, autorisation explicite, refus hérité, autorisation héritée","Autorisation explicite, refus explicite, autorisation héritée, refus hérité","Refus hérité, refus explicite, autorisations","Ordre alphabétique"],"Un explicite l'emporte sur un hérité."],
+["ACL","Une DACL NULL (absente) signifie…",["tout le monde a tous les droits","personne n'a accès","seul le propriétaire a accès","seuls les admins ont accès"],"Piège classique."],
+["ACL","Une DACL vide (sans ACE) signifie…",["personne n'a accès","tout le monde a accès","seuls les admins ont accès","l'héritage s'applique"],"Le propriétaire peut toutefois modifier la DACL."],
+["ACL","Quel droit implicite possède le propriétaire d'un objet ?",["WriteDacl","GenericAll","DeleteTree","ControlAccess"],"Il peut toujours modifier les ACE."],
+["ACL","Avec WriteOwner sur un objet, que peut-on faire ?",["Devenir propriétaire puis modifier la DACL","Rien d'utile","Lire le mot de passe","Supprimer l'objet directement"],"Le propriétaire a WriteDacl implicitement."],
+["ACL","Que permet User-Force-Change-Password ?",["Réinitialiser le mot de passe sans connaître l'actuel","Changer son propre mot de passe en connaissant l'ancien","Forcer l'expiration","Lire le hash"],"Ne pas confondre avec User-Change-Password."],
+["ACL","Quel droit validé permet de s'ajouter soi-même à un groupe ?",["Self-Membership (WritePropertyExtended)","Validated-SPN","ReadProperty","ListObject"],"Validated write sur l'attribut member."],
+["ACL","GenericAll sur un utilisateur permet notamment…",["de réinitialiser son mot de passe et prendre le compte","seulement de lire ses attributs","seulement de le lister","rien sans être admin"],"Contrôle total."],
+["ACL","Que contient GenericWrite ?",["ReadControl, WriteProperty (toutes), WritePropertyExtended (toutes)","Delete, WriteDacl, WriteOwner","ListContents et ReadProperty","Uniquement ControlAccess"],"Permet par exemple d'écrire un SPN ou scriptPath."],
+["ACL","Avec l'écriture de l'attribut member d'un groupe, que peut faire un attaquant ?",["Ajouter n'importe quel compte au groupe","Supprimer le groupe","Lire les mots de passe","Rien"],"Chemin d'escalade typique vu dans BloodHound."],
+["ACL","L'écriture de scriptPath sur un utilisateur permet…",["de faire exécuter un script à sa prochaine ouverture de session","de lire son hash","de désactiver son compte","de modifier ses GPO"],"Le chemin peut être un UNC."],
+["ACL","Le droit d'écrire msDS-AllowedToActOnBehalfOfOtherIdentity sur un ordinateur permet…",["une délégation RBCD menant à l'accès admin sur cette machine","de lire le mot de passe LAPS","de désactiver l'ordinateur","de changer son OS"],"Resource-Based Constrained Delegation."],
+["ACL","Que fait SDProp ?",["Toutes les 60 minutes, il recopie la DACL d'AdminSDHolder sur les comptes et groupes protégés","Il réplique SYSVOL","Il applique les GPO","Il change le mot de passe krbtgt"],"Et positionne adminCount = 1."],
+["ACL","Où se trouve AdminSDHolder ?",["CN=AdminSDHolder,CN=System,DC=…","OU=Domain Controllers","CN=Configuration","Dans SYSVOL"],"Objet modèle de la DACL des objets protégés."],
+["ACL","Pourquoi surveiller les ACE de l'objet AdminSDHolder ?",["Une ACE ajoutée se propage à tous les comptes privilégiés : persistance","Il contient le hash krbtgt","Il définit les GPO","Il contrôle DNS"],"Technique de porte dérobée."],
+["ACL","Lequel de ces groupes est protégé par AdminSDHolder ?",["Backup Operators","Domain Users","Remote Desktop Users","DnsUpdateProxy"],"Aussi Account/Print/Server Operators, DA, EA, Schema Admins…"],
+["ACL","Quel outil représente les ACL, sessions et appartenances sous forme de graphe de chemins d'attaque ?",["BloodHound","PingCastle","ADRecon","Policy Analyzer"],"Collecteur SharpHound, base Neo4j."],
+["ACL","Quelle commande affiche les ACL d'un fichier en CLI ?",["icacls (ou Get-Acl)","dsacls uniquement","net share","whoami /priv"],"Get-Acl/Set-Acl en PowerShell."],
+
+// ---------- Privilèges ----------
+["Privilèges","Que permet SeBackupPrivilege sur un DC ?",["Lire n'importe quel fichier via l'API de sauvegarde, dont ntds.dit","Modifier les GPO","Déboguer LSASS","Créer des trusts"],"Backup Operators, Server Operators, Administrators."],
+["Privilèges","Que permet SeRestorePrivilege ?",["Écrire n'importe quel fichier ou clé de registre","Lire la mémoire","Changer l'heure","Usurper un jeton"],"Peut mener à l'exécution de code privilégiée."],
+["Privilèges","Que permet SeTakeOwnershipPrivilege ?",["Devenir propriétaire d'objets, donc modifier leurs permissions","Lire LSASS","Se connecter en RDP","Créer des services"],"Propriétaire = WriteDacl."],
+["Privilèges","Quel privilège, souvent détenu par les comptes de service web, permet d'usurper des jetons ?",["SeImpersonatePrivilege","SeDebugPrivilege","SeBackupPrivilege","SeSecurityPrivilege"],"Vecteur classique d'élévation locale."],
+["Privilèges","Quelle commande affiche les privilèges de la session courante ?",["whoami /priv (ou whoami /all)","net user","gpresult /r","klist"],"Indique aussi s'ils sont activés."],
+["Privilèges","Un privilège permet…",["d'effectuer une action en contournant les ACL des objets","de lire uniquement les attributs confidentiels","de joindre une machine au domaine uniquement","d'éviter Kerberos"],"Ex. SeDebugPrivilege."],
+);
+Q.push(
+// ---------- GPO ----------
+["GPO","Ordre d'application des GPO ?",["Local, Site, Domaine, OU","OU, Domaine, Site, Local","Domaine, Site, OU, Local","Site, Local, OU, Domaine"],"L-S-D-OU ; le dernier appliqué l'emporte."],
+["GPO","Quel niveau a la priorité la plus forte en cas de conflit (sans Enforced) ?",["L'OU","Le domaine","Le site","La stratégie locale"],"L'OU la plus proche de l'objet gagne."],
+["GPO","Que fait l'option « Appliqué » (Enforced / No Override) ?",["Empêche les GPO de niveaux inférieurs de contredire ce paramètre","Applique la GPO immédiatement","Force la réplication de SYSVOL","Bloque l'héritage"],"Prioritaire sur le blocage d'héritage."],
+["GPO","À quels conteneurs peut-on lier une GPO ?",["Domaine, OU, site","Groupe, utilisateur, ordinateur","Conteneur Users et Computers uniquement","Partition Schema"],"Pas aux groupes ni aux conteneurs CN=."],
+["GPO","Intervalle de rafraîchissement des GPO sur les postes membres ?",["90 minutes (+ décalage aléatoire)","5 minutes","24 heures","À chaque démarrage seulement"],"5 minutes sur les DC."],
+["GPO","Intervalle de rafraîchissement des GPO sur les DC ?",["5 minutes","90 minutes","60 minutes","15 minutes"],"Les DC appliquent plus vite."],
+["GPO","Commande pour appliquer immédiatement les GPO ?",["gpupdate /force","gpresult /r","gpedit /apply","Update-GPO"],"gpresult affiche ce qui est appliqué."],
+["GPO","Commande pour voir les GPO appliquées à l'utilisateur et à l'ordinateur ?",["gpresult /r","gpupdate","Get-GPOReport -All","net accounts"],"Résultat du jeu de stratégies."],
+["GPO","Qu'est-ce que le Group Policy Template (GPT) ?",["Le dossier de la GPO dans SYSVOL\\<domaine>\\Policies\\{GUID}","L'objet GPO dans la base AD","Le modèle ADMX local","Le rapport HTML de GPMC"],"Contient fichiers INI, scripts, registre."],
+["GPO","Qu'est-ce que le Group Policy Container (GPC) ?",["L'objet de la base sous CN=Policies,CN=System contenant gPCFileSysPath","Le dossier SYSVOL","Le cache local","Une OU spéciale"],"Le GUID relie GPC et GPT."],
+["GPO","Quel attribut d'une OU ou du domaine référence les GPO liées ?",["gPLink","gPCFileSysPath","gPOptions","msDS-GPO"],"Liste de chemins LDAP vers les GPC."],
+["GPO","Pourquoi le droit d'écrire gPCFileSysPath est-il dangereux ?",["On peut faire pointer la GPO vers des fichiers contrôlés et exécuter du code sur toutes les machines liées","Il permet de lire NTDS.dit","Il bloque les GPO","Il change le nom de la GPO"],"Abus de GPO."],
+["GPO","Pourquoi les Group Policy Preferences avec cpassword sont-elles un problème ?",["Le mot de passe est chiffré avec une clé AES publiée : tout lecteur de SYSVOL le récupère","Le mot de passe est en MD4","Elles désactivent LAPS","Elles ne s'appliquent pas"],"Correctif MS14-025, supprimer les anciens fichiers."],
+["GPO","Quel GUID correspond à la Default Domain Policy ?",["{31B2F340-016D-11D2-945F-00C04FB984F9}","{6AC1786C-016F-11D2-945F-00C04fB984F9}","{00000000-0000-0000-0000-000000000000}","{AB12CD34-…}"],"Le 6AC1786C… est la Default Domain Controllers Policy."],
+["GPO","Que permet un filtre WMI sur une GPO ?",["Restreindre son application aux machines répondant à une requête (ex. version d'OS)","Chiffrer la GPO","Répliquer plus vite","Lier la GPO à un groupe"],"Filtrage dynamique."],
+["GPO","Qui peut lire SYSVOL ?",["Tous les utilisateurs et ordinateurs du domaine","Uniquement les Domain Admins","Uniquement les DC","Personne en réseau"],"D'où la nécessité de n'y mettre aucun secret."],
+
+// ---------- Protocoles ----------
+["Protocoles","Quel partage par défaut sert aux named pipes et n'est pas un dossier ?",["IPC$","ADMIN$","C$","NETLOGON"],"Inter-Process Communication."],
+["Protocoles","Quels partages par défaut nécessitent des droits administrateur ?",["C$ et ADMIN$","IPC$ et SYSVOL","NETLOGON et SYSVOL","Aucun"],"PsExec utilise ADMIN$."],
+["Protocoles","Quels partages sont publiés par les DC pour tous les utilisateurs du domaine ?",["SYSVOL et NETLOGON","C$ et ADMIN$","PRINT$ et IPC$","Users et Public"],"GPO et scripts d'ouverture de session."],
+["Protocoles","Que stocke habituellement NETLOGON ?",["Les scripts d'ouverture de session","Les hashes du domaine","Les journaux Netlogon","Les certificats"],"Alias de SYSVOL\\<domaine>\\scripts."],
+["Protocoles","Que signifie le $ à la fin d'un nom de partage (ex. Privatifs$) ?",["Le partage est caché (non listé) mais pas protégé pour autant","Le partage est chiffré","Le partage est réservé aux admins","Le partage est un compte machine"],"La sécurité vient des ACL de partage et NTFS."],
+["Protocoles","Quelle interface RPC (pipe svcctl) gère les services à distance ?",["SCMR","SAMR","TSCH","WKST"],"Service Control Manager Remote, utilisé par PsExec."],
+["Protocoles","Quelle interface RPC gère les tâches planifiées à distance ?",["TSCH","SCMR","SRVS","RRP"],"Task Scheduler Service Remote."],
+["Protocoles","Quelle interface RPC permet d'énumérer sessions et partages ?",["SRVS","SAMR","LSAT","BKRP"],"Server Service Remote."],
+["Protocoles","Quelle interface RPC traduit les SID en noms ?",["LSAT","LSAD","NRPC","DRSR"],"LSA Translation Methods."],
+["Protocoles","Quelle interface RPC est concernée par la coercition d'authentification du spouleur (printer bug) ?",["RPRN","RRP","DHCPM","WKST"],"Print System Remote."],
+["Protocoles","Quelle interface permet de lire le registre à distance ?",["RRP (service Remote Registry)","SAMR","SCMR","WCCE"],"Windows Remote Registry Protocol."],
+["Protocoles","Quelle interface transmet les clés de sauvegarde DPAPI du domaine ?",["BKRP","LSAD","NRPC","SRVS"],"BackupKey Remote Protocol."],
+["Protocoles","WinRM est l'implémentation Microsoft de…",["WS-Management (SOAP sur HTTP)","SNMP","SSH","RDP"],"Ports 5985/5986."],
+["Protocoles","Où configure-t-on TrustedHosts pour PowerShell Remoting hors domaine ?",["Côté client","Côté serveur","Sur le DC","Dans une GPO de site uniquement"],"Nécessaire hors Kerberos."],
+["Protocoles","Que permet JEA ?",["Limiter les commandes autorisées dans une session PowerShell distante","Chiffrer WinRM","Activer SSH","Désactiver NTLM"],"Just Enough Administration."],
+["Protocoles","Quelle option SSH crée un proxy SOCKS dynamique ?",["-D","-L","-R","-X"],"-L local, -R distant."],
+["Protocoles","Quels groupes locaux permettent l'accès RDP ?",["Administrators et Remote Desktop Users","Users et Guests","Backup Operators","Event Log Readers"],"Port 3389 TCP/UDP."],
+["Protocoles","Sur quel port SMB fonctionne-t-il directement sur TCP ?",["445","139","137","135"],"139 = SMB via NetBIOS Session."],
+["Protocoles","Pourquoi WMI est-il intéressant en administration à distance ?",["Interface unique pour interroger et gérer de nombreuses parties de Windows (Get-WmiObject, CIM)","Il remplace LDAP","Il fournit les tickets Kerberos","Il chiffre SMB"],"Construit sur COM/DCOM."],
+
+// ---------- Reconnaissance ----------
+["Reconnaissance","Qui peut lire presque tout l'annuaire via LDAP par défaut ?",["Tout utilisateur authentifié","Uniquement les Domain Admins","Les utilisateurs anonymes","Uniquement les DC"],"Sauf secrets et attributs confidentiels."],
+["Reconnaissance","Depuis quelles versions SAM-R sur les membres du domaine est-il réservé aux admins locaux par défaut ?",["Windows 10 / Server 2016","Windows 7 / 2008 R2","Windows XP","Windows Server 2022 uniquement"],"Avant, tout utilisateur authentifié pouvait."],
+["Reconnaissance","Quel paramètre de sécurité restreint l'énumération SAM-R distante ?",["Network access: Restrict clients allowed to make remote calls to SAM","Network security: LAN Manager authentication level","Accounts: Guest account status","Audit: Force audit policy subcategory"],"Rétroporté jusqu'à 7/2008 R2."],
+["Reconnaissance","Comment empêcher le SAM-R anonyme sur les DC ?",["Retirer Anonymous Logon du groupe Pre-Windows 2000 Compatible Access","Désactiver LDAP","Activer LAPS","Ajouter Anonymous à Protected Users"],"Les paramètres « Do not allow anonymous enumeration » ne s'appliquent pas aux DC."],
+["Reconnaissance","Pourquoi ne pas restreindre SAM-R aux seuls admins sur les DC ?",["Cela casserait la compatibilité de systèmes et d'applications","C'est impossible techniquement","Cela désactiverait Kerberos","Cela supprimerait les comptes"],"Recommandation : seulement retirer l'anonyme."],
+["Reconnaissance","Quand la base SAM d'un DC est-elle utilisable à tout moment ?",["Si DsrmAdminLogonBehavior = 2","Toujours","Jamais","Si LAPS est installé"],"Normalement réservée au mode DSRM."],
+["Reconnaissance","Le transfert de zone DNS est-il nécessaire pour répliquer une zone intégrée à AD ?",["Non, la réplication passe par l'annuaire","Oui, toujours en AXFR","Oui, en IXFR","Oui, vers tous les clients"],"Le désactiver ou le restreindre."],
+["Reconnaissance","AXFR et IXFR désignent…",["transfert de zone complet et incrémental","deux types d'enregistrements SRV","deux versions de DNSSEC","des requêtes inverses"],"Mécanismes de mise à jour des secondaires."],
+["Reconnaissance","Pourquoi l'énumération de sessions SMB intéresse-t-elle un attaquant ?",["Elle révèle depuis quelles machines les utilisateurs (dont les admins) sont connectés","Elle donne les mots de passe","Elle liste les GPO","Elle change les ACL"],"Cible du mouvement latéral."],
+["Reconnaissance","Quel module PowerShell restreint l'énumération des sessions SMB ?",["Net-Cease","PowerView","AADInternals","PSReadLine"],"Modifie SrvsvcSessionInfo."],
+["Reconnaissance","Quelle clé de registre gouverne l'énumération des sessions SMB ?",["LanmanServer\\DefaultSecurity\\SrvsvcSessionInfo","Lsa\\LmCompatibilityLevel","WDigest\\UseLogonCredential","Netlogon\\Parameters"],"Structure binaire."],
+["Reconnaissance","Quelle commande native liste les groupes du domaine ?",["net group /domain","net localgroup","whoami /groups /domain","nltest /groups"],"Via SAM-R."],
+["Reconnaissance","Quelle commande donne la politique de mots de passe du domaine ?",["net accounts /domain","net user /domain","gpupdate","nltest /policy"],"Longueur minimale, verrouillage…"],
+["Reconnaissance","Quelle commande affiche SID, groupes et privilèges de la session ?",["whoami /all","net user","set","systeminfo"],"Point de départ de la reconnaissance."],
+["Reconnaissance","Quel outil Microsoft détecte les énumérations LDAP, SAM-R, DNS et SMB ?",["Microsoft Defender for Identity","BitLocker","WSUS","Hyper-V"],"Ex-Azure ATP / ATA."],
+["Reconnaissance","Les événements 5140/5145 sur IPC$ sont…",["liés à l'accès aux partages, mais pas spécifiques à l'énumération SMB","spécifiques à Kerberos","des événements DNS","des événements GPO"],"Nécessitent l'audit File Share / Detailed File Share."],
+
+// ---------- Mouvement latéral ----------
+["Mouvement latéral","Quelles sont les deux conditions du mouvement latéral selon Microsoft ?",["Des identifiants disponibles et des machines joignables","Un DC et un DNS","Un antivirus et un pare-feu","Un compte invité et LDAP"],"On les réduit toutes les deux."],
+["Mouvement latéral","Que fait LAPS ?",["Donne un mot de passe admin local unique et aléatoire à chaque machine, stocké dans AD","Chiffre LSASS","Désactive NTLM","Remplace Kerberos"],"Rotation par défaut tous les 30 jours."],
+["Mouvement latéral","Comment est protégé le mot de passe LAPS (legacy) dans AD ?",["Attribut confidentiel protégé par une DACL, non chiffré","Chiffré en AES par le TPM","Haché en MD4","Stocké dans SYSVOL"],"Lisible par défaut par les Domain Admins ; délégations à créer."],
+["Mouvement latéral","Quels SID bien connus permettent de refuser l'usage réseau des comptes locaux ?",["S-1-5-113 et S-1-5-114","S-1-5-18 et S-1-5-19","S-1-1-0 et S-1-5-7","S-1-5-32-544 et S-1-5-32-545"],"Compte local / compte local admin, via User Rights Assignment."],
+["Mouvement latéral","Pourquoi bloquer SMB et RPC entre postes de travail ?",["Ce sont des vecteurs courants de mouvement latéral peu utiles entre postes","Parce que Kerberos les remplace","Pour accélérer les GPO","Pour activer LAPS"],"Pare-feu Windows Defender configuré par GPO."],
+["Mouvement latéral","Que permettent les Authentication Policies et Silos ?",["Limiter où un compte peut s'authentifier (ex. admins seulement sur tier 0)","Chiffrer les disques","Remplacer les GPO","Désactiver DNS"],"DFL 2012 R2 et blindage Kerberos requis."],
+["Mouvement latéral","Un utilisateur soumis à une Authentication Policy peut-il utiliser NTLM ?",["Non, sauf réactivation dans la politique (2016)","Oui toujours","Seulement en v1","Seulement en RDP"],"Les silos imposent Kerberos."],
+["Mouvement latéral","Prérequis d'un Pass-the-Hash à partir d'un poste compromis ?",["Victime connectée ou service sous son compte, et SeDebugPrivilege ou dump de LSASS","Un simple compte utilisateur","Être sur le même switch","Connaître le mot de passe"],"Selon le résumé Microsoft."],
+["Mouvement latéral","Protections recommandées contre le Pass-the-Hash ?",["Bonnes pratiques d'administration, Restricted Admin, Protected Users, blocage de NTLM","Augmenter la taille des disques","Désactiver Kerberos","Autoriser NTLMv1"],"Ne pas se connecter avec des comptes privilégiés sur des systèmes peu sûrs."],
+["Mouvement latéral","Quelle différence entre Pass-the-Hash et Pass-the-Ticket ?",["PtH réutilise le hash NT (NTLM), PtT réutilise un ticket Kerberos (TGT)","Aucune","PtT nécessite le mot de passe","PtH ne fonctionne qu'en Kerberos"],"Les deux exploitent des secrets en mémoire pour le SSO."],
+["Mouvement latéral","Quelle option RDP empêche qu'il y ait des tickets à voler sur la cible ?",["Remote Credential Guard (/remoteguard)","/admin","/span","/multimon"],"Les demandes Kerberos sont renvoyées au client."],
+["Mouvement latéral","Que faut-il pour voler une session RDP selon le cours Microsoft ?",["Être admin local de la cible et qu'une autre session y soit ouverte","Un simple compte utilisateur","Être sur le même domaine seulement","Le mot de passe de la victime"],"Outils natifs (tscon exécuté en SYSTEM)."],
+["Mouvement latéral","Quelles traces laisse un vol de session RDP ?",["Création d'un service et tscon.exe exécuté en SYSTEM","Aucune","Un événement DNS","Une modification de GPO"],"Détecté par la plupart des EDR."],
+["Mouvement latéral","Comment se protéger du vol de session RDP ?",["Fermer les sessions inactives, ne pas se connecter sur des serveurs moins sûrs, Restricted Admin","Désactiver LDAP","Utiliser NTLMv1","Augmenter le délai GPO"],"Bonnes pratiques d'administration."],
+["Mouvement latéral","Qu'est-ce que le PRT dans Azure AD / Entra ID ?",["Le Primary Refresh Token, artefact SSO protégé par le TPM","Un ticket Kerberos local","Un mot de passe LAPS","Un protocole de réplication"],"Sert à obtenir des jetons d'accès."],
+["Mouvement latéral","Pourquoi les admins de la virtualisation sont-ils des « Domain Admins cachés » ?",["Ils peuvent copier la VM ou le disque du DC et lire sa mémoire","Ils sont membres de Domain Admins","Ils gèrent les GPO","Ils ont le hash krbtgt par défaut"],"Les mettre au même niveau de sécurité que les admins AD."],
+["Mouvement latéral","Particularité cryptographique d'un RODC ?",["Il a son propre compte krbtgt_XXXXX","Il partage le krbtgt du domaine","Il n'utilise pas Kerberos","Il stocke tous les secrets"],"Permet d'invalider facilement ses TGT."],
+["Mouvement latéral","Quels secrets un RODC met-il en cache ?",["Seulement ceux autorisés par la Password Replication Policy","Tous les secrets du domaine","Aucun, jamais","Uniquement krbtgt"],"Réduit l'impact d'un vol en site peu sûr."],
+["Mouvement latéral","Quel service faut-il désactiver sur les DC selon Microsoft ?",["Le Spouleur d'impression","DNS","Netlogon","W32Time"],"PrintNightmare et coercition."],
+["Mouvement latéral","La délégation non contrainte permet au service…",["d'usurper l'utilisateur vers n'importe quel service","d'usurper l'utilisateur vers une liste de services","de lire le hash NT","de changer les GPO"],"À éviter."],
+["Mouvement latéral","La délégation contrainte avec transition de protocole permet…",["d'usurper n'importe quel utilisateur, à tout moment, mais seulement vers les services configurés","d'usurper n'importe qui vers n'importe quel service","rien sans interaction de l'utilisateur","uniquement NTLM"],"UAC TRUSTED_TO_AUTH_FOR_DELEGATION (S4U2Self)."],
+["Mouvement latéral","Comment protéger un compte sensible de la délégation ?",["Cocher « Le compte est sensible et ne peut pas être délégué » ou l'ajouter à Protected Users","Lui donner un SPN","Le placer dans Account Operators","Activer DONT_REQ_PREAUTH"],"Drapeau NOT_DELEGATED."],
+["Mouvement latéral","Prérequis d'un relais NTLM ?",["Forcer la victime à se connecter à un serveur contrôlé et joindre victime et cible","Être Domain Admin","Avoir le hash krbtgt","Avoir un accès physique au DC"],"Usurpation de noms, ARP, hameçonnage, coercition…"],
+["Mouvement latéral","Quelle protection contre le relais concerne LDAPS ?",["Channel binding token","WDigest","LAPS","RODC"],"Domain controller: LDAP server channel binding token requirements."],
+["Mouvement latéral","Que conseille Microsoft pour les services web face au relais NTLM ?",["HTTPS avec Extended Protection, voire désactiver NTLM","Passer en HTTP","Désactiver Kerberos","Activer NTLMv1"],"EPA."],
+["Mouvement latéral","Le dump de la mémoire de LSASS avec des outils Windows intégrés pose problème car…",["l'analyse se fait ensuite hors de la machine, hors de vue de l'antivirus local","il nécessite un compte invité","il supprime LSASS","il est impossible"],"Il faut surveiller ou bloquer les dumps de LSASS."],
+
+// ---------- TP PowerShell ----------
+["TP PowerShell","Quelle cmdlet installe les rôles AD DS et DNS ?",["Install-WindowsFeature","Add-WindowsCapability","Enable-WindowsOptionalFeature","Install-Module"],"Install-WindowsFeature AD-Domain-Services, DNS -IncludeManagementTools."],
+["TP PowerShell","Quelle cmdlet installe le serveur OpenSSH dans le TP ?",["Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0","Install-WindowsFeature OpenSSH","Install-Module OpenSSH","Enable-PSRemoting"],"Puis Start-Service sshd et démarrage automatique."],
+["TP PowerShell","Quelle cmdlet crée une nouvelle forêt et promeut le serveur en DC ?",["Install-ADDSForest","Install-ADDSDomainController","New-ADForest","Add-ADDSDomain"],"Install-ADDSDomainController ajoute un DC à un domaine existant."],
+["TP PowerShell","Quel mot de passe Install-ADDSForest demande-t-il ?",["Le mot de passe DSRM (mode de restauration)","Le mot de passe krbtgt","Le mot de passe de l'admin du domaine partenaire","Aucun"],"SafeModeAdministratorPassword."],
+["TP PowerShell","Quelle cmdlet renomme le serveur ?",["Rename-Computer -NewName \"SRV-ADxGy\" -Restart","Set-Hostname","netdom rename","Set-ADComputer -Name"],"Nommage SRV-ADxGy."],
+["TP PowerShell","Quel utilitaire en mode texte facilite la configuration de Server Core ?",["sconfig","msconfig","servermanager.exe","control.exe"],"Menu de configuration (nom, réseau, mises à jour…)."],
+["TP PowerShell","Pourquoi Import-Csv a-t-il besoin de -Delimiter \";\" pour Utilisateurs.csv ?",["Le fichier sépare les colonnes par des points-virgules","Pour lire l'UTF-8","Pour ignorer l'en-tête","Pour trier les lignes"],"Sinon une seule colonne est lue."],
+["TP PowerShell","Quel type attend le paramètre -AccountPassword de New-ADUser ?",["SecureString (ConvertTo-SecureString … -AsPlainText -Force)","String","PSCredential","Byte[]"],"Sans mot de passe valide le compte reste désactivé."],
+["TP PowerShell","Que fait -Enabled $true dans New-ADUser ?",["Active le compte dès sa création","Force le changement de mot de passe","Ajoute le compte à Domain Admins","Crée la boîte mail"],"Par défaut un compte créé sans mot de passe est désactivé."],
+["TP PowerShell","Quelle cmdlet crée une OU imbriquée « Initiaux » dans « Apprenants » ?",["New-ADOrganizationalUnit -Name \"Initiaux\" -Path \"OU=Apprenants,DC=hippo,DC=rt,DC=test\"","New-ADGroup -Name Initiaux -Path Apprenants","New-Item -ItemType OU","Add-ADOrganizationalUnit Initiaux"],"-Path indique le DN parent."],
+["TP PowerShell","Quel paramètre de New-ADGroup choisit Global ou DomainLocal ?",["-GroupScope","-GroupCategory","-Type","-Scope"],"-GroupCategory choisit Security ou Distribution."],
+["TP PowerShell","Quelle cmdlet imbrique GG_RT1A dans GG_Apprenants ?",["Add-ADGroupMember -Identity GG_Apprenants -Members GG_RT1A","Add-ADPrincipalGroupMembership GG_Apprenants","Set-ADGroup -Member GG_RT1A","New-ADGroupMember"],"Identity = groupe parent."],
+["TP PowerShell","Que fait $Acl.SetAccessRuleProtection($true, $false) ?",["Désactive l'héritage sans recopier les ACE héritées","Active l'héritage","Supprime toutes les ACE explicites","Rend le dossier en lecture seule"],"Le second paramètre false = ne pas conserver les ACE héritées."],
+["TP PowerShell","Que signifie ContainerInherit,ObjectInherit dans une FileSystemAccessRule ?",["La règle s'applique au dossier, à ses sous-dossiers et fichiers","La règle ne s'applique qu'aux fichiers","La règle est un refus","La règle est temporaire"],"Héritage complet vers le bas."],
+["TP PowerShell","Quels droits effectifs avec un partage en Contrôle total pour Tout le monde et NTFS Modify pour un groupe DL ?",["Modify pour les membres du groupe DL (le plus restrictif s'applique)","Contrôle total pour tous","Aucun accès","Lecture seule pour tous"],"Partage et NTFS se combinent."],
+["TP PowerShell","Quelle cmdlet crée un partage SMB ?",["New-SmbShare","New-Share","Add-SmbMapping","net use"],"New-SmbShare -Name … -Path … -FullAccess …"],
+["TP PowerShell","Quelle cmdlet récupère puis applique une ACL NTFS ?",["Get-Acl / Set-Acl","Get-NTFS / Set-NTFS","icacls /get","Get-SmbShareAccess"],"Objet System.Security.AccessControl."],
+["TP PowerShell","Quelle cmdlet affiche les approbations du domaine ?",["Get-ADTrust -Filter *","Get-ADDomainTrust","nltest /trusts","Get-Trust"],"Aussi nltest /domain_trusts."],
+["TP PowerShell","Quelle commande supprime la relation d'approbation dans le TP ?",["netdom trust … /remove","Remove-ADTrust","nltest /remove_trust","Set-ADTrust -Disabled"],"Pour vérifier la coupure d'accès."],
+["TP PowerShell","Pourquoi les IP fixes sont-elles obligatoires pour la partie approbations ?",["Les redirecteurs DNS et la communication entre DC pointent vers des adresses stables","Pour activer NTLM","Pour SSH","Pour LAPS"],"Les DC doivent se joindre en DNS, Kerberos et SMB."],
+["TP PowerShell","Quelle cmdlet liste les utilisateurs locaux d'un poste ?",["Get-LocalUser","Get-ADUser -Local","net user /domain","Get-LocalGroup"],"Module Microsoft.PowerShell.LocalAccounts (doc citée dans le TP)."],
+["TP PowerShell","Quel serveur DNS client configure-t-on sur le futur DC dans la notice ?",["127.0.0.1 (lui-même)","8.8.8.8","La passerelle","Le DC partenaire uniquement"],"Le DC est son propre serveur DNS."],
+["TP PowerShell","Quelle faiblesse de sécurité présente le script d'import du TP ?",["Un mot de passe commun en clair et pas de changement obligatoire à la première connexion","L'utilisation de New-ADUser","L'imbrication de groupes","La création d'OU"],"À signaler dans les recommandations."],
+["TP PowerShell","Quel composant RSAT permet d'administrer AD en CLI à distance ?",["RSAT-AD-Tools (module ActiveDirectory)","RSAT-DHCP","Hyper-V-Tools","Telnet-Client"],"Installé avec -IncludeManagementTools."],
+
+// ---------- Audit et outils ----------
+["Audit","Comment se lit le score de PingCastle ?",["De 0 à 100, plus il est bas, meilleur est le niveau","De 0 à 100, plus il est haut, meilleur est le niveau","De A à F","En nombre de vulnérabilités CVE"],"Le score global est le maximum des catégories."],
+["Audit","Quelles sont les quatre catégories de PingCastle ?",["Stale Objects, Privileged Accounts, Trusts, Anomalies","Users, Groups, Computers, GPO","Network, Host, Data, Identity","Critical, High, Medium, Low"],"Chaque règle explique le risque et la remédiation."],
+["Audit","Quel format de rapport produit principalement ADRecon ?",["Un classeur Excel (ou CSV)","Un graphe Neo4j","Un score HTML sur 100","Un fichier .evtx"],"Script PowerShell d'inventaire AD."],
+["Audit","Quel est le collecteur de données de BloodHound ?",["SharpHound","PingCastle","Sysmon","Policy Analyzer"],"Collecte sessions, ACL, appartenances, délégations."],
+["Audit","Sur quelle base de données BloodHound stocke-t-il son graphe ?",["Neo4j","SQLite","MySQL","Elasticsearch"],"Requêtes en Cypher."],
+["Audit","Quel est l'intérêt défensif de BloodHound ?",["Identifier et casser les chemins d'attaque menant aux comptes privilégiés","Patcher les DC","Chiffrer les ACL","Remplacer les GPO"],"Ex. supprimer une ACE GenericAll inutile."],
+["Audit","Quel outil du Security Compliance Toolkit compare des GPO à une baseline ?",["Policy Analyzer","LGPO","PingCastle","BloodHound"],"LGPO applique des stratégies locales."],
+["Audit","Pourquoi relancer les outils après la mise à jour du serveur (objectif 6) ?",["Pour mesurer l'effet des correctifs sur les vulnérabilités et le score","Parce que les rapports expirent","Pour réinitialiser BloodHound","Ce n'est pas utile"],"Comparaison avant/après."],
+["Audit","Un compte utilisateur standard suffit-il pour lancer ADRecon ou PingCastle en audit de base ?",["Oui, ils lisent ce que tout utilisateur authentifié peut lire","Non, il faut Domain Admin","Non, il faut être sur le DC","Non, il faut le hash krbtgt"],"Démontre ce qu'un attaquant voit."],
+["Audit","Quelle recommandation est la plus prioritaire face à un DC non mis à jour ?",["Appliquer les mises à jour de sécurité","Changer le fond d'écran par GPO","Renommer le domaine","Ajouter un second site"],"Zerologon, PrintNightmare… sont corrigés par les mises à jour."],
+["Audit","Quel principe d'administration empêche un admin du domaine de laisser ses identifiants sur un poste ?",["Le modèle en tiers (tiering)","Le round-robin DNS","L'AGDLP","La réplication multi-maître"],"Tier 0 (DC, AD), tier 1 (serveurs), tier 2 (postes)."],
+["Audit","Quel événement Windows trace une ouverture de session et indique son type ?",["4624","4625","4769","1644"],"4625 = échec ; 4769 = ticket de service Kerberos."],
+);
+
+(function(){
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+Q.forEach((q,i)=>q.id=i);
+
+/* ---- onglets + hash ---- */
+function show(view){
+  const qcm=view==="qcm";
+  $("view-cours").hidden=qcm; $("view-qcm").hidden=!qcm;
+  $("tab-cours").setAttribute("aria-selected",String(!qcm));
+  $("tab-qcm").setAttribute("aria-selected",String(qcm));
+}
+$("tab-cours").onclick=()=>{show("cours");if(location.hash==="#qcm")location.hash="cours";window.scrollTo(0,0)};
+$("tab-qcm").onclick=()=>{show("qcm");location.hash="qcm";window.scrollTo(0,0)};
+function route(){const h=location.hash.slice(1);if(h==="qcm")show("qcm");else{show("cours");}}
+window.addEventListener("hashchange",route);route();
+
+/* ---- configuration ---- */
+const chapters=[...new Set(Q.map(q=>q[0]))];
+$("total").textContent=Q.length;
+$("chaps").innerHTML=chapters.map((c,i)=>`<label class="chip"><input type="checkbox" id="ch${i}" value="${esc(c)}" checked>${esc(c)} <span class="c">${Q.filter(q=>q[0]===c).length}</span></label>`).join("");
+const boxes=()=>[...document.querySelectorAll("#chaps input")];
+$("all").onclick=()=>boxes().forEach(b=>b.checked=true);
+$("none").onclick=()=>boxes().forEach(b=>b.checked=false);
+
+let errors=store.get("adds_err",[]).filter(i=>Q[i]);
+function refreshSetup(){
+  $("nerr").textContent=errors.length; $("redo").hidden=!errors.length;
+  const b=store.get("adds_best",null);
+  $("best").textContent=b?`Meilleur score enregistré sur ce navigateur : ${b.s}/${b.n} (${Math.round(100*b.s/b.n)} %).`:"";
+}
+refreshSetup();
+
+let deck=[],cur=0,score=0,answered=false,missed=[],perChap={};
+function start(list){
+  if(!list.length){$("best").textContent="Sélectionne au moins un chapitre.";return}
+  deck=shuffle(list).map(q=>{const opts=q[2].map((t,k)=>({t,ok:k===0}));return{q,opts:shuffle(opts)}});
+  cur=0;score=0;missed=[];perChap={};
+  $("setup").hidden=true;$("end").hidden=true;$("play").hidden=false;render();window.scrollTo(0,0);
+}
+$("start").onclick=()=>{
+  const sel=boxes().filter(b=>b.checked).map(b=>b.value);
+  let pool=Q.filter(q=>sel.includes(q[0]));const n=+$("count").value;
+  pool=shuffle(pool);if(n)pool=pool.slice(0,n);start(pool);
+};
+const redo=()=>start(errors.map(i=>Q[i]));
+$("redo").onclick=redo;$("redo2").onclick=redo;
+$("again").onclick=()=>{$("end").hidden=true;$("setup").hidden=false;refreshSetup();window.scrollTo(0,0)};
+
+function render(){
+  const d=deck[cur];answered=false;
+  $("qnum").textContent=`Question ${cur+1} / ${deck.length}`;
+  $("qchap").textContent=d.q[0];
+  $("qscore").textContent=`Score ${score}`;
+  $("prog").style.width=(100*cur/deck.length)+"%";
+  $("qtext").textContent=d.q[1];
+  $("opts").innerHTML=d.opts.map((o,k)=>`<button class="opt" type="button" data-k="${k}"><span class="k">${"ABCDEF"[k]}</span><span>${esc(o.t)}</span></button>`).join("");
+  $("expl").hidden=true;$("next").hidden=true;
+  $("opts").querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+}
+function answer(k){
+  if(answered)return;answered=true;
+  const d=deck[cur],ok=d.opts[k].ok,c=d.q[0];
+  perChap[c]=perChap[c]||[0,0];perChap[c][1]++;
+  const btns=$("opts").querySelectorAll(".opt");
+  btns.forEach((b,i)=>{b.disabled=true;if(d.opts[i].ok)b.classList.add("good");else if(i===k)b.classList.add("wrong")});
+  if(ok){score++;perChap[c][0]++;errors=errors.filter(i=>i!==d.q.id)}
+  else{missed.push({q:d.q,yours:d.opts[k].t});if(!errors.includes(d.q.id))errors.push(d.q.id)}
+  store.set("adds_err",errors);
+  const e=$("expl");e.hidden=false;e.className="expl"+(ok?"":" ko");
+  e.innerHTML=`<b>${ok?"Bonne réponse":"Réponse attendue : "+esc(d.q[2][0])}</b>${esc(d.q[3])}`;
+  $("qscore").textContent=`Score ${score}`;
+  $("next").hidden=false;$("next").textContent=cur+1<deck.length?"Question suivante":"Voir le résultat";$("next").focus();
+}
+$("next").onclick=()=>{cur++;if(cur<deck.length)render();else finish()};
+$("quit").onclick=finish;
+function finish(){
+  const n=Object.values(perChap).reduce((a,v)=>a+v[1],0);
+  $("play").hidden=true;$("end").hidden=false;window.scrollTo(0,0);
+  $("fscore").textContent=n?`${score} / ${n}`:"0 / 0";
+  const pct=n?Math.round(100*score/n):0;
+  $("fmsg").textContent=!n?"Aucune question répondue.":pct>=85?`${pct} % : prêt pour le partiel.`:pct>=65?`${pct} % : bonne base, revois les chapitres les plus faibles.`:`${pct} % : relis le cours puis rejoue tes erreurs.`;
+  $("bychap").innerHTML=Object.entries(perChap).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).map(([c,v])=>`<div><span>${esc(c)}</span><span>${v[0]}/${v[1]}</span></div>`).join("");
+  $("review").innerHTML=missed.length?missed.map(m=>`<div class="it"><div class="q">${esc(m.q[1])}</div><div class="yours">Ta réponse : ${esc(m.yours)}</div><div class="ans">Bonne réponse : ${esc(m.q[2][0])}</div><div>${esc(m.q[3])}</div></div>`).join(""):"<p>Aucune erreur.</p>";
+  if(n>=10){const b=store.get("adds_best",null);if(!b||score/n>b.s/b.n)store.set("adds_best",{s:score,n})}
+}
+document.addEventListener("keydown",e=>{
+  if($("play").hidden||e.altKey||e.ctrlKey||e.metaKey)return;
+  const k="abcdef".indexOf(e.key.toLowerCase());
+  if(k>=0&&!answered&&k<deck[cur].opts.length){answer(k);e.preventDefault()}
+  else if(e.key==="Enter"&&answered&&document.activeElement!==$("next")){$("next").click();e.preventDefault()}
+});
+})();
+</script>
+
+</body>
+</html>
